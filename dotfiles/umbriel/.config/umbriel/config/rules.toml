@@ -32,6 +32,7 @@ default_scrolling_extent = 0.5
 # ================================================================ Floating widgets
 # Dropdown terminal (Mod+Grave): opens floating and centered straight away, so it never
 # lands as a scrolling column first (the view would slide over to it and back).
+# toggle_app.py --center re-centers it on every toggle (--float leaves it as sized here).
 [[window_rule]]
 match.app_id = "^kitty-dropterm$"
 default_floating = true

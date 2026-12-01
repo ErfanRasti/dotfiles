@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """App toggle, using umbriel's default scratchpad.
 
-Usage: toggle_app.py [--float[=WxH]] <app-id> <command...>
+Usage: toggle_app.py [--float[=WxH]] [--center] <app-id> <command...> [--float[=WxH]] [--center]
+The options go before <app-id> or at the very end (they are then not passed to <command>).
 --float opens the app floating and centered, WxH of the screen (default 0.65x0.7).
+--center puts the window (when floating) back in the middle of its output on every toggle,
+  even after it was moved by hand, so a dropdown always shows up in the same place.
 Only the window this script started is toggled (its id is kept in $XDG_RUNTIME_DIR/toggle_app/);
 other windows of the app are left alone.
   not open               -> start <command> (in the workspace's layout, or floating with --float)
@@ -128,6 +131,8 @@ def make_floating(wid, size):
     """Float <wid>, resize it to <size> (fractions of its output) and center it."""
     if not focus(wid):
         return
+    if wait_for(wid, lambda w: True)["floating"]:
+        return  # a window rule already floated, sized and placed it: never tile it back
     act("window-toggle-floating", window=wid)
     w = wait_for(wid, lambda w: w["floating"])
     if not w:
@@ -136,12 +141,30 @@ def make_floating(wid, size):
     ow, oh = out["width"], out["height"]
     act("window-modify-width-right", delta=round(size[0] - w["w"] / ow, 4))
     act("window-modify-height-down", delta=round(size[1] - w["h"] / oh, 4))
-    # Center once the resize has landed, or the old size is used.
-    wait_for(wid, lambda w: abs(w["w"] / ow - size[0]) < 0.02 and abs(w["h"] / oh - size[1]) < 0.05)
-    act("window-center")
+    # Center once the resize has fully landed: it has left the start size (if a change was
+    # asked for) and held still for 5 polls. Earlier, a stale size leaves it off-center.
+    start = prev = (w["w"], w["h"])
+    moved = abs(size[0] * ow - start[0]) < 2 and abs(size[1] * oh - start[1]) < 2
+    still = 0
+
+    def settled(w):
+        nonlocal prev, still, moved
+        cur = (w["w"], w["h"])
+        moved = moved or cur != start
+        still = still + 1 if cur == prev else 0
+        prev = cur
+        return moved and still >= 4
+
+    wait_for(wid, settled)
+    recenter(wid)
 
 
-def spawn(cmd, app_id, state, windows, size=None):
+def recenter(wid):
+    """Move <wid> to the middle of its output (no focus needed; a no-op on tiled windows)."""
+    act("window-move-to", anchor="center", x=0, y=0, window=wid)
+
+
+def spawn(cmd, app_id, state, windows, size, center):
     """Start <cmd> and save the id of the window it opens as the one to toggle (floated if <size>)."""
     before = {w["id"] for w in windows}
     subprocess.run(["umbriel", "msg", "spawn", *cmd], check=False)
@@ -154,17 +177,35 @@ def spawn(cmd, app_id, state, windows, size=None):
                 f.write(new[0])
             if size:
                 make_floating(new[0], size)
+            if center:
+                recenter(new[0])
             return
         time.sleep(0.1)
 
 
 def main():
-    args, size = sys.argv[1:], None
-    if args and args[0].startswith("--float"):
-        wh = args.pop(0).partition("=")[2]
-        size = tuple(map(float, wh.split("x"))) if wh else FLOAT
+    args, size, center = sys.argv[1:], None, False
+    usage = "usage: toggle_app.py [--float[=WxH]] [--center] <app-id> <command...> [options]"
+
+    def option(a):
+        """Apply <a> if it is one of ours; False otherwise."""
+        nonlocal size, center
+        if a == "--center":
+            center = True
+        elif a == "--float" or a.startswith("--float="):
+            size = tuple(map(float, a[8:].split("x"))) if a[8:] else FLOAT
+        else:
+            return False
+        return True
+
+    while args and args[0].startswith("--"):
+        if not option(args.pop(0)):
+            sys.exit(usage)
+    # Also accepted at the very end of the line (after <command...>): stripped off the command.
+    while len(args) > 2 and option(args[-1]):
+        args.pop()
     if len(args) < 2:
-        sys.exit("usage: toggle_app.py [--float[=WxH]] <app-id> <command...>")
+        sys.exit(usage)
     app_id, cmd = args[0], args[1:]
     state = os.path.join(STATE, app_id)
 
@@ -176,7 +217,7 @@ def main():
         tracked = None
     target = next((w for w in windows if w["id"] == tracked), None)
     if target is None:
-        return spawn(cmd, app_id, state, windows, size)
+        return spawn(cmd, app_id, state, windows, size, center)
 
     ws = next(w for w in ipc.query("workspaces") if w["focused"])
     cur, scrolling = ws["index"], ws["layout"] == "scrolling"
@@ -185,8 +226,11 @@ def main():
     # The window focused on screen right now. (The windows list's "focused" flag is per
     # workspace, so it is true for one window on every workspace: never use it for this.)
     anchor = focused_id()
+    if center:  # before any move, so it comes in (or hides) already in place, without a jump
+        recenter(wid)
+    hiding = anchor == wid and not pad
 
-    if anchor == wid and not pad:
+    if hiding:
         bar_off(app_id)  # slides away without gaining the scratchpad bar
         act("window-move-to-scratchpad")
         pid = os.getpid()
@@ -218,6 +262,8 @@ def main():
             bring(wid, cur, anchor, scrolling)
     else:
         focus(wid)
+    if center and not hiding:  # once more where it landed (another output, title bar dropped)
+        recenter(wid)
 
 
 if __name__ == "__main__":

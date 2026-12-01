@@ -44,17 +44,18 @@
 
 # ============================================================== Apps & session
 "Mod+Shift+Slash" = { action = "cheatsheet-toggle", repeat = false }
-"Mod+Ctrl+Slash" = { action = "spawn ~/.config/rofi/keybindings/run.sh", repeat = false }             # keybindings menu (rofi, searchable)
-"Mod+Ctrl+Shift+Slash" = { action = "spawn ~/.config/rofi/keybindings/run.sh -o", repeat = false }    # keybindings cheatsheet (rofi, overview)
+"Mod+Ctrl+Slash" = { action = "spawn ~/.config/rofi/keybindings/run.sh", repeat = false }          # keybindings menu (rofi, searchable)
+"Mod+Ctrl+Shift+Slash" = { action = "spawn ~/.config/rofi/keybindings/run.sh -o", repeat = false } # keybindings cheatsheet (rofi, overview)
 "Mod+T" = { action = "spawn kitty --app-id kitty-main", repeat = false }
 "Mod+Return" = { action = "spawn kitty", repeat = false }
 "Mod+D" = { action = "spawn ~/.config/hypr/scripts/toggle_rofi_launcher.sh", repeat = false }
-# toggle_app.py opens apps in the workspace's layout; add --float[=WxH] after it to float one.
+# toggle_app.py opens apps in the workspace's layout; add --float[=WxH] after it to float one,
+# and --center to bring a floating one back to the middle of the screen on every toggle.
 "Mod+I" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py org.gnome.Settings env XDG_CURRENT_DESKTOP=GNOME gnome-control-center", repeat = false }
 "Mod+E" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py org.gnome.Nautilus env XDG_CURRENT_DESKTOP=GNOME nautilus --new-window", repeat = false }
 "Mod+Shift+E" = { action = "spawn env XDG_CURRENT_DESKTOP=GNOME nautilus --new-window", repeat = false }
 "Mod+Alt+E" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py yazi kitty --override confirm_os_window_close=0 --class yazi bash -c yazi", repeat = false }
-"Mod+Grave" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py kitty-dropterm kitty --class kitty-dropterm --title kitty-dropterm", repeat = false }
+"Mod+Grave" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py kitty-dropterm kitty --class kitty-dropterm --title kitty-dropterm --float", repeat = false }
 
 # System monitors (open as a normal window; same key again -> scratchpad)
 "Ctrl+Shift+Escape" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py btop kitty --override confirm_os_window_close=0 --class btop -e btop", repeat = false }
