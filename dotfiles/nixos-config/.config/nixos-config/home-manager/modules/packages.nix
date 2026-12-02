@@ -59,365 +59,362 @@ in
     inputs.nix-flatpak.homeManagerModules.nix-flatpak
   ];
 
-
   # programs.firefox.enable = false;
   # programs.google-chrome.enable = true;
   nixpkgs.config.allowUnfree = true;
 
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
-  home.packages =
-    with pkgs;
-    [
-      # CLI Tools
-      bash
-      fish
-      zsh
-      oh-my-zsh
-      zsh-autosuggestions
-      zsh-syntax-highlighting
-      zsh-fast-syntax-highlighting
-      zsh-vi-mode
-      zsh-autocomplete
-      zsh-powerlevel10k
-      fd
-      fzf
-      git
-      jujutsu
-      lazyjj
-      github-cli
-      pre-commit
-      tmux
-      sesh
-      herdr
-      bat
-      wget
-      zoxide
-      ripgrep
-      file
-      (pkgs.runCommand "figlet-with-fonts"
-        {
-          nativeBuildInputs = [ pkgs.makeWrapper ];
+  home.packages = with pkgs; [
+    # CLI Tools
+    bash
+    fish
+    zsh
+    oh-my-zsh
+    zsh-autosuggestions
+    zsh-syntax-highlighting
+    zsh-fast-syntax-highlighting
+    zsh-vi-mode
+    zsh-autocomplete
+    zsh-powerlevel10k
+    fd
+    fzf
+    git
+    jujutsu
+    lazyjj
+    github-cli
+    pre-commit
+    tmux
+    sesh
+    herdr
+    bat
+    wget
+    zoxide
+    ripgrep
+    file
+    (pkgs.runCommand "figlet-with-fonts"
+      {
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+      }
+      ''
+        mkdir -p $out/bin $out/share/figlet
+        ln -s ${figlet}/share/figlet/* $out/share/figlet/
+        for f in ${inputs.figlet-fonts}/*.flf ${inputs.figlet-fonts}/*.flc; do
+          [ -f "$f" ] && ln -sf "$f" $out/share/figlet/
+        done
+        makeWrapper ${figlet}/bin/figlet $out/bin/figlet \
+          --set FIGLET_FONTDIR "$out/share/figlet"
+      ''
+    )
+    lolcat
+    stow
+    lazygit
+    lazydocker
+    trash-cli
+    jq
+    yq
+    zellij
+    cmatrix
+    cava
+    dwt1-shell-color-scripts
+    ggh
+    ascii-image-converter
+    unzip
+    unrar
+
+    # Dev Tools
+    github-desktop
+
+    # Terminals
+    kitty
+    ghostty
+    ptyxis
+
+    # Fetch
+    fastfetch
+
+    # File managers
+    yazi
+    mediainfo # for yazi plugin
+    television
+
+    # Menus
+    vicinae
+    (rofi.override { plugins = [ rofi-calc ]; })
+    rofimoji
+    dux-search
+    # dcal dms calendar
+
+    # Controllers
+    brightnessctl
+    playerctl
+
+    # Shells
+    noctalia
+    # noctalia-shell
+    dux-shell
+    quickshell
+    # ashell
+
+    # Themes
+    matugen
+    pywalfox-native
+    gtk3
+    gtk4
+    adw-gtk3
+    qt5.qtbase
+    qt6.qtbase
+    libsForQt5.qt5ct
+    qt6Packages.qt6ct
+    flatpak-xdg-utils
+    xdg-desktop-portal
+    desktop-file-utils
+    gnome-tweaks
+
+    # Sway tools
+    # swaynotificationcenter
+    swayidle
+    swayosd
+    libnotify
+
+    # hyprland tools
+    hypridle
+    hyprpaper
+    hyprshot
+    hyprlock
+    hyprsunset
+    hyprpicker
+
+    # AI Tools
+    opencode
+    ollama
+    # codex
+    claude-code
+    inputs.claude-desktop.packages.${stdenv.hostPlatform.system}.claude-desktop
+
+    # Browsers
+    (inputs.zen-browser.packages.${stdenv.hostPlatform.system}.default.override {
+      wrapFirefox = wrapFirefoxPipeWire;
+    })
+    (withPipeWireCamera google-chrome)
+    (withPipeWireCamera chromium)
+    (withPipeWireCamera microsoft-edge)
+    (wrapFirefoxPipeWire firefox-unwrapped { })
+
+    # Password Managers
+    pass
+    gnupg
+
+    # Android Tools
+    android-tools
+
+    # Editors
+    neovim
+    emacs
+    vscode
+
+    # Clipboard managers
+    wtype
+
+    # Network & Proxy
+    v2rayn
+    # speedtest
+    speedtest-cli
+    geteduroam-cli
+    geteduroam
+
+    # Social Media
+    telegram-desktop
+    discord
+    teams-for-linux
+    zoom-us
+
+    # Camera
+    cheese
+
+    # Video/Audio data composition framework tools like "gst-inspect", "gst-launch" ...
+    gst_all_1.gstreamer
+    # Common plugins like "filesrc" to combine within e.g. gst-launch
+    gst_all_1.gst-plugins-base
+    # Specialized plugins separated by quality
+    gst_all_1.gst-plugins-good
+    # Plugins to reuse ffmpeg to play almost every video format
+    gst_all_1.gst-libav
+
+    # Image Editors
+    gimp
+    imagemagick
+    # posthog is marked broken only because its tests fail with mcp >= 2
+    (gnome-frog.override {
+      python3Packages = python3Packages.overrideScope (
+        _: prev: {
+          posthog = prev.posthog.overridePythonAttrs (old: {
+            doCheck = false;
+            meta = old.meta // {
+              broken = false;
+            };
+          });
         }
-        ''
-          mkdir -p $out/bin $out/share/figlet
-          ln -s ${figlet}/share/figlet/* $out/share/figlet/
-          for f in ${inputs.figlet-fonts}/*.flf ${inputs.figlet-fonts}/*.flc; do
-            [ -f "$f" ] && ln -sf "$f" $out/share/figlet/
-          done
-          makeWrapper ${figlet}/bin/figlet $out/bin/figlet \
-            --set FIGLET_FONTDIR "$out/share/figlet"
-        ''
-      )
-      lolcat
-      stow
-      lazygit
-      lazydocker
-      trash-cli
-      jq
-      yq
-      zellij
-      cmatrix
-      cava
-      dwt1-shell-color-scripts
-      ggh
-      ascii-image-converter
-      unzip
-      unrar
+      );
+    })
 
-      # Dev Tools
-      github-desktop
+    # Video Editors
+    kdePackages.kdenlive
+    v4l-utils
 
-      # Terminals
-      kitty
-      ghostty
-      ptyxis
+    # Nautilus: see nautilus/
+    rclone
 
-      # Fetch
-      fastfetch
+    # Nix
+    nix-prefetch-git
+    nil
 
-      # File managers
-      yazi
-      mediainfo # for yazi plugin
-      television
+    # Fonts
+    font-awesome
+    nerd-fonts.caskaydia-cove
+    nerd-fonts.fira-code
+    nerd-fonts.symbols-only
+    noto-fonts
+    noto-fonts-cjk-sans
+    noto-fonts-color-emoji
+    liberation_ttf
+    fira-code
+    fira-code-symbols
+    libertinus
 
-      # Menus
-      vicinae
-      (rofi.override { plugins = [ rofi-calc ]; })
-      rofimoji
-      dux-search
-      # dcal dms calendar
+    vazirmatn
+    ir-standard-fonts
+    behdad-fonts
+    gandom-fonts
+    nahid-fonts
 
-      # Controllers
-      brightnessctl
-      playerctl
+    # Music
+    # spotify - installed via flatpak
+    fum
+    gapless
 
-      # Shells
-      noctalia
-      # noctalia-shell
-      dux-shell
-      quickshell
-      # ashell
+    # Audio control
+    pulseaudio
+    pavucontrol
+    # audacity
+    gnome-sound-recorder
 
-      # Themes
-      matugen
-      pywalfox-native
-      gtk3
-      gtk4
-      adw-gtk3
-      qt5.qtbase
-      qt6.qtbase
-      libsForQt5.qt5ct
-      qt6Packages.qt6ct
-      flatpak-xdg-utils
-      xdg-desktop-portal
-      desktop-file-utils
-      gnome-tweaks
+    # Videos
+    mpv
+    vlc
+    ffmpeg-full
 
-      # Sway tools
-      # swaynotificationcenter
-      swayidle
-      swayosd
-      libnotify
+    # System monitor
+    btop
+    htop
+    nvtop
+    mission-center
+    dux-gop
 
-      # hyprland tools
-      hypridle
-      hyprpaper
-      hyprshot
-      hyprlock
-      hyprsunset
-      hyprpicker
+    # Stores
+    flatpak # use it with flatpak --user ...
+    gnome-software
+    inputs.nix-software-center.packages.${stdenv.hostPlatform.system}.nix-software-center
+    inputs.app-manager.packages.${pkgs.stdenv.hostPlatform.system}.default
 
-      # AI Tools
-      opencode
-      ollama
-      # codex
-      claude-code
-      inputs.claude-desktop.packages.${stdenv.hostPlatform.system}.claude-desktop
+    # Container managers
+    docker
+    docker-compose
+    podman
+    podman-compose
+    podman-desktop
+    fuse-overlayfs
 
-      # Browsers
-      (inputs.zen-browser.packages.${stdenv.hostPlatform.system}.default.override {
-        wrapFirefox = wrapFirefoxPipeWire;
-      })
-      (withPipeWireCamera google-chrome)
-      (withPipeWireCamera chromium)
-      (withPipeWireCamera microsoft-edge)
-      (wrapFirefoxPipeWire firefox-unwrapped { })
+    # X Apps
+    xwayland-satellite
+    xeyes
+    xrdb
 
-      # Password Managers
-      pass
-      gnupg
+    # Icons & Cursors
+    bibata-cursors
+    papirus-icon-theme
+    flat-remix-icon-theme
+    iconic
+    icon-library
 
-      # Android Tools
-      android-tools
+    # Offices
+    onlyoffice-desktopeditors
+    libreoffice
+    zathura
 
-      # Editors
-      neovim
-      emacs
-      vscode
+    # Windows
+    winboat
 
-      # Clipboard managers
-      wtype
+    #Languages
+    gcc
+    # gi + pywayland: the DMS "Mini Desktop" plugin's helper runs `python3` from PATH
+    (python3.withPackages (ps: [
+      ps.pygobject3
+      ps.pywayland
+    ]))
+    matlab
+    lua
+    lua5
+    luarocks
+    nodejs
+    sqlite
+    jdk17
 
-      # Network & Proxy
-      v2rayn
-      # speedtest
-      speedtest-cli
-      geteduroam-cli
-      geteduroam
+    # Power Management tools
+    acpi
 
-      # Social Media
-      telegram-desktop
-      discord
-      teams-for-linux
-      zoom-us
+    # Storage
+    gparted
+    gptfdisk # use it as gdisk
 
-      # Camera
-      cheese
+    # LaTeX
+    pandoc
+    texliveFull
 
-      # Video/Audio data composition framework tools like "gst-inspect", "gst-launch" ...
-      gst_all_1.gstreamer
-      # Common plugins like "filesrc" to combine within e.g. gst-launch
-      gst_all_1.gst-plugins-base
-      # Specialized plugins separated by quality
-      gst_all_1.gst-plugins-good
-      # Plugins to reuse ffmpeg to play almost every video format
-      gst_all_1.gst-libav
+    # PDF tools
+    poppler-utils
+    ghostscript
 
-      # Image Editors
-      gimp
-      imagemagick
-      # posthog is marked broken only because its tests fail with mcp >= 2
-      (gnome-frog.override {
-        python3Packages = python3Packages.overrideScope (
-          _: prev: {
-            posthog = prev.posthog.overridePythonAttrs (old: {
-              doCheck = false;
-              meta = old.meta // {
-                broken = false;
-              };
-            });
-          }
-        );
-      })
+    # Tools
+    showmethekey
 
-      # Video Editors
-      kdePackages.kdenlive
-      v4l-utils
+    # Polkits
+    # shouldn't be here and should be activated using host configs to create /run/wrappers/bin/pkexec
+    #polkit
 
-      # Nautilus: see nautilus/
-      rclone
+    # Thumbnails
+    # https://wiki.nixos.org/wiki/Thumbnails
+    ffmpegthumbnailer
+    gdk-pixbuf
+    libheif
+    libheif.out
+    webp-pixbuf-loader
 
-      # Nix
-      nix-prefetch-git
-      nil
+    # Sounds
+    sound-theme-freedesktop
+    kdePackages.ocean-sound-theme # ocean sound theme
 
-      # Fonts
-      font-awesome
-      nerd-fonts.caskaydia-cove
-      nerd-fonts.fira-code
-      nerd-fonts.symbols-only
-      noto-fonts
-      noto-fonts-cjk-sans
-      noto-fonts-color-emoji
-      liberation_ttf
-      fira-code
-      fira-code-symbols
-      libertinus
+    # Download managers
+    yt-dlp
+    uget
 
-      vazirmatn
-      ir-standard-fonts
-      behdad-fonts
-      gandom-fonts
-      nahid-fonts
+    # note apps
+    sticky-notes
 
-      # Music
-      # spotify - installed via flatpak
-      fum
-      gapless
+    # System check
+    stress
 
-      # Audio control
-      pulseaudio
-      pavucontrol
-      # audacity
-      gnome-sound-recorder
+    # Screen recorder
+    obs-studio
 
-      # Videos
-      mpv
-      vlc
-      ffmpeg-full
+    # GNOME
+    gnome-extension-manager
+    gnome-extensions-cli
 
-      # System monitor
-      btop
-      htop
-      nvtopPackages.full
-      mission-center
-      dux-gop
+    # USB
+    ntfs3g
 
-      # Stores
-      flatpak # use it with flatpak --user ...
-      gnome-software
-      inputs.nix-software-center.packages.${stdenv.hostPlatform.system}.nix-software-center
-      inputs.app-manager.packages.${pkgs.stdenv.hostPlatform.system}.default
-
-      # Container managers
-      docker
-      docker-compose
-      podman
-      podman-compose
-      podman-desktop
-      fuse-overlayfs
-
-      # X Apps
-      xwayland-satellite
-      xeyes
-      xrdb
-
-      # Icons & Cursors
-      bibata-cursors
-      papirus-icon-theme
-      flat-remix-icon-theme
-      iconic
-      icon-library
-
-      # Offices
-      onlyoffice-desktopeditors
-      libreoffice
-      zathura
-
-      # Windows
-      winboat
-
-      #Languages
-      gcc
-      # gi + pywayland: the DMS "Mini Desktop" plugin's helper runs `python3` from PATH
-      (python3.withPackages (ps: [
-        ps.pygobject3
-        ps.pywayland
-      ]))
-      matlab
-      lua
-      lua5
-      luarocks
-      nodejs
-      sqlite
-      jdk17
-
-      # Power Management tools
-      acpi
-
-      # Storage
-      gparted
-      gptfdisk # use it as gdisk
-
-      # LaTeX
-      pandoc
-      texliveFull
-
-      # PDF tools
-      poppler-utils
-      ghostscript
-
-      # Tools
-      showmethekey
-
-      # Polkits
-      # shouldn't be here and should be activated using host configs to create /run/wrappers/bin/pkexec
-      #polkit
-
-      # Thumbnails
-      # https://wiki.nixos.org/wiki/Thumbnails
-      ffmpegthumbnailer
-      gdk-pixbuf
-      libheif
-      libheif.out
-      webp-pixbuf-loader
-
-      # Sounds
-      sound-theme-freedesktop
-      kdePackages.ocean-sound-theme # ocean sound theme
-
-      # Download managers
-      yt-dlp
-      uget
-
-      # note apps
-      sticky-notes
-
-      # System check
-      stress
-
-      # Screen recorder
-      obs-studio
-
-      # GNOME
-      gnome-extension-manager
-      gnome-extensions-cli
-
-      # USB
-      ntfs3g
-
-    ];
+  ];
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
