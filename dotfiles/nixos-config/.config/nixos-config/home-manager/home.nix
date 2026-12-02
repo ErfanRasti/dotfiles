@@ -23,5 +23,16 @@
         targetPkgs = import ./modules/matlab-libs.nix inputs;
       };
     })
+    # pykcs11's SWIG typemap still calls the Python 2 PyInt_FromLong, whose compat
+    # define SWIG 4.5 dropped; this breaks gnome-secrets.
+    (_: prev: {
+      pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+        (_: pyPrev: {
+          pykcs11 = pyPrev.pykcs11.overridePythonAttrs {
+            postPatch = "substituteInPlace src/pykcs11.i --replace-fail PyInt_FromLong PyLong_FromLong";
+          };
+        })
+      ];
+    })
   ];
 }
