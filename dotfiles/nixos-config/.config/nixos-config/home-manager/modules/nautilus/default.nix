@@ -42,6 +42,38 @@ let
     gst-plugins-bad
   ];
 
+  # Keyboard shortcuts for the current folder. actions-for-nautilus' context-menu entries
+  # can't have shortcuts, but Nautilus scripts can (via scripts-accels); these also show up
+  # under Scripts in the right-click menu. Read once at startup: restart the nautilus service.
+  folderScripts = {
+    "Open in Kitty" = {
+      key = "<Ctrl><Alt>t";
+      command = ''kitty --directory "$dir"'';
+    };
+    "Open in Ghostty" = {
+      key = "<Ctrl><Alt>g";
+      command = ''ghostty --working-directory="$dir"'';
+    };
+    "Open in Ptyxis" = {
+      key = "<Ctrl><Alt>p";
+      command = ''ptyxis --tab -d "$dir"'';
+    };
+    "Open in Neovim" = {
+      key = "<Ctrl><Alt>n";
+      command = ''kitty --class nvim --directory "$dir" nvim .'';
+    };
+  };
+
+  # Nautilus passes the folder as a URI; anything not on disk (trash://, network) gets ~.
+  folderScript = command: ''
+    #!${pkgs.runtimeShell}
+    case $NAUTILUS_SCRIPT_CURRENT_URI in
+      file://*) p=''${NAUTILUS_SCRIPT_CURRENT_URI#file://}; printf -v dir '%b' "''${p//%/\\x}" ;;
+      *) dir=$HOME ;;
+    esac
+    exec ${command}
+  '';
+
   # Wrap the binary-cached Nautilus instead of rebuilding it. Its D-Bus services are
   # rewritten too, so apps that open folders through D-Bus get this Nautilus as well.
   nautilusWrapped = pkgs.symlinkJoin {
@@ -86,6 +118,18 @@ in
     };
     Install.WantedBy = [ "graphical-session.target" ];
   };
+
+  xdg.dataFile = lib.mapAttrs' (
+    name: script:
+    lib.nameValuePair "nautilus/scripts/${name}" {
+      executable = true;
+      text = folderScript script.command;
+    }
+  ) folderScripts;
+
+  xdg.configFile."nautilus/scripts-accels".text = lib.concatLines (
+    lib.mapAttrsToList (name: script: "${script.key} ${name}") folderScripts
+  );
 
   # LocalSearch defaults to all of ~ (~1.8M files, CPU at 100 °C); index only
   # the XDG folders from user-dirs.dirs (kept fixed by user-dirs.conf).
