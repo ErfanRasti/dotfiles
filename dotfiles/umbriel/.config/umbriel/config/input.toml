@@ -28,6 +28,9 @@ sensitivity = 0.4
 [input.focus]
 follows_mouse = "sloppy" # "off" (click), "sloppy" (hover), "always" (+refocus on layout change)
 hover_raises = false     # clicks/keybinds raise, hover doesn't
+# Hover never focuses a column that is only partly on screen (the edge peeks), so the
+# view doesn't scroll away when the pointer touches a screen edge. Click those instead.
+follows_mouse_max_scroll = 0.0
 
 [input.cursor]
 theme = "Bibata-Modern-Classic"
