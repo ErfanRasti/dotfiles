@@ -89,7 +89,7 @@ default_floating_size = { width = 0.7, height = 0.7 }
 
 [[window_rule]]
 match.app_id = "^zen$"
-match.title = "^File Upload$"
+match.title = ["^File Upload$", "Little Zen$"]   # dialog, Little Zen windows
 default_floating = true
 default_floating_size = { width = 0.7, height = 0.7 }
 
