@@ -135,6 +135,7 @@ window-rule {
 window-rule {
   match app-id="org.telegram.desktop"
   match app-id="chrome-web.whatsapp.com__-Default"
+  match app-id="chrome-www.instagram.com__-Default"
   match app-id="hiddify"
   // default-column-width { proportion 0.15; }
   default-column-width { proportion 0.55; }
@@ -216,6 +217,7 @@ window-rule {
 window-rule {
     match app-id=r#"^org\.telegram\.desktop$"#
     match app-id="chrome-web.whatsapp.com__-Default"
+    match app-id="chrome-www.instagram.com__-Default"
     match app-id="v2rayN"
     match app-id="Throne"
 
@@ -256,6 +258,7 @@ window-rule {
     match title="meet.google.com is sharing your screen."
     match title="web.bale.ai is sharing your screen."
     match title="web.whatsapp.com is sharing your screen."
+    match title="www.instagram.com is sharing your screen."
     default-floating-position x=2 y=2 relative-to="bottom-right"
     open-floating true
     open-focused false
