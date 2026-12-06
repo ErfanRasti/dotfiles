@@ -266,3 +266,10 @@
 "Mod+WheelLeft" = "window-focus-left"
 "Mod+Ctrl+WheelRight" = "column-move-right"
 "Mod+Ctrl+WheelLeft" = "column-move-left"
+
+# ============================================================== Global shortcuts
+# App shortcut ID -> key. No action here: umbriel sends the app Activated/Deactivated
+# (press/release) over the GlobalShortcuts portal and the app acts on its own ID.
+# IDs and live grants: `umbriel global-shortcuts`. New IDs need one approval in the dialog.
+[global_shortcuts.discord]
+"discord-push-to-talk" = "Mod+Shift+Ctrl+M"
