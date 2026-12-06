@@ -1,4 +1,4 @@
-{ pkgs, username, ... }: {
+{ lib, pkgs, username, ... }: {
   # Enable the X11 windowing system.
   services.xserver.enable = false;
 
@@ -42,5 +42,8 @@
 
   services.nordvpn.enable = true;
   users.users.${username}.extraGroups = [ "nordvpn" ];
+  # On demand only: nordvpnd is socket-activated by the CLI/GUI, no tray helper at login.
+  systemd.services.nordvpnd.wantedBy = lib.mkForce [ ];
+  systemd.user.services.norduserd.wantedBy = lib.mkForce [ ];
 
 }
