@@ -1,10 +1,14 @@
-{ hostname, ... }: {
+{ hostname, pkgs, ... }: {
   # See https://wiki.nixos.org/wiki/Networking
 
   networking.hostName = hostname; # Define your hostname.
 
   # Configure network connections interactively with nmcli or nmtui.
   networking.networkmanager.enable = true;
+
+  # OpenVPN through NetworkManager: import .ovpn files with
+  # `nmcli connection import type openvpn file <config>.ovpn` or the GUI's "Import from file".
+  networking.networkmanager.plugins = [ pkgs.networkmanager-openvpn ];
 
   # Set your time zone.
   # time.timeZone = "Europe/Amsterdam";
