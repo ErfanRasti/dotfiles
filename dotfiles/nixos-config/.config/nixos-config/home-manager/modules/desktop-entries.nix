@@ -1,5 +1,70 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
+let
+  # Web apps run as `chromium --app` windows, keyed by their icon name. `match` is the
+  # content script's URL pattern: WhatsApp's is only the main page, so the call popout keeps
+  # the title the window rules look for.
+  webApps = {
+    whatsapp = {
+      name = "WhatsApp";
+      host = "web.whatsapp.com";
+      match = "/";
+    };
+    instagram = {
+      name = "Instagram";
+      host = "www.instagram.com";
+      match = "/*";
+    };
+  };
+  # Chromium titles an --app window with the page's <title>, or with the host when that
+  # is empty. WhatsApp Web often leaves it empty, so the window read "web.whatsapp.com".
+  # This extension puts the app name in an empty title and keeps unread counts like
+  # "(3) WhatsApp". It watches only <head>, which changes far less than the page body.
+  webAppTitles = pkgs.runCommand "web-app-titles" { } ''
+    mkdir $out
+    cat > $out/manifest.json <<'EOF'
+    ${builtins.toJSON {
+      manifest_version = 3;
+      name = "Web app titles";
+      version = "1";
+      content_scripts = [
+        {
+          matches = lib.mapAttrsToList (_: a: "https://${a.host}${a.match}") webApps;
+          js = [ "title.js" ];
+          run_at = "document_end";
+        }
+      ];
+    }}
+    EOF
+    cat > $out/title.js <<'EOF'
+    const name = ${builtins.toJSON (lib.mapAttrs' (_: a: lib.nameValuePair a.host a.name) webApps)}[location.host];
+    const fix = () => {
+      const t = document.title.trim();
+      const want = !t || t === location.host ? name : t.replace(name + " Web", name);
+      if (want !== document.title) document.title = want;
+    };
+    new MutationObserver(fix).observe(document.head, { subtree: true, childList: true, characterData: true });
+    fix();
+    EOF
+  '';
+in
 {
+  # StartupWMClass is the --app window's app id, so noctalia can match the window to
+  # the entry's icon.
+  imports = [
+    {
+      xdg.desktopEntries = lib.mapAttrs (icon: a: {
+        inherit (a) name;
+        inherit icon;
+        exec = "chromium --load-extension=${webAppTitles} --app=https://${a.host}";
+        categories = [
+          "Network"
+          "Chat"
+        ];
+        settings.StartupWMClass = "chrome-${a.host}__-Default";
+      }) webApps;
+    }
+  ];
+
   # GNOME Settings ships with OnlyShowIn=GNOME, so shells running under other
   # desktops (umbriel/noctalia) drop the entry and fall back to fuzzy token
   # matching, which resolves org.gnome.Settings to nvidia-settings' icon.
@@ -118,16 +183,5 @@
         icon = "visual-studio-code";
       };
     };
-  };
-  xdg.desktopEntries.whatsapp = {
-    name = "WhatsApp";
-    exec = "chromium --app=https://web.whatsapp.com";
-    icon = "whatsapp";
-    categories = [
-      "Network"
-      "Chat"
-    ];
-    # chromium --app window app id; lets noctalia match the window to this entry's icon.
-    settings.StartupWMClass = "chrome-web.whatsapp.com__-Default";
   };
 }
