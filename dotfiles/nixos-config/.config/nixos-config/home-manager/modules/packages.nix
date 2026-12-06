@@ -222,6 +222,8 @@ in
     speedtest-cli
     geteduroam-cli
     geteduroam
+    # `sudo $(which openvpn) --config <file>`; NM import plugin is in host networks.nix
+    openvpn
 
     # Social Media
     telegram-desktop
