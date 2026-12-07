@@ -11,6 +11,48 @@ let
   # nixpkgs' spicetify-cli doesn't install its bundled Extensions folder
   builtinExtensions = "${pkgs.spicetify-cli.src}/Extensions";
 
+  # Upstream's user.css/theme.js are only loaders that fetch app.css (a render-blocking
+  # @import) and theme.script.js from comfy-themes.github.io on every launch and reload,
+  # so the pinned copies went unused. Ship those copies instead.
+  # The script also polls window size in a requestAnimationFrame loop that never stops,
+  # making Spotify build a frame on every vsync while visible. Check on resize instead,
+  # which covers zooming (devicePixelRatio and innerWidth change together).
+  # Its banners go into .under-main-view, which this Spotify no longer has: they never
+  # showed, and waiting for it left an observer re-querying the page on every DOM change.
+  comfyScript = pkgs.runCommand "comfy-theme.js" { } ''
+    cp ${comfy}/Comfy/theme.script.js $out
+    substituteInPlace $out \
+      --replace-fail 'requestAnimationFrame(checkChanges);' "" \
+      --replace-fail 'function checkChanges() {' \
+        'window.addEventListener("resize", () => checkChanges()); function checkChanges() {' \
+      --replace-fail '".under-main-view",' '"body",' \
+      --replace-fail 'underMainView.appendChild(frame);' ""
+    # Mirror #main's classes (Comfy's settings) onto <html> for comfyCss below
+    cat >>$out <<'EOF'
+
+    (function mirrorMainClasses() {
+    	const main = document.getElementById("main");
+    	if (!main) return setTimeout(mirrorMainClasses, 100);
+    	const root = document.documentElement;
+    	const sync = () => {
+    		root.classList.remove(...[...root.classList].filter(c => c.startsWith("comfy-main-")));
+    		root.classList.add(...[...main.classList].map(c => "comfy-main-" + c));
+    	};
+    	sync();
+    	new MutationObserver(sync).observe(main, { attributes: true, attributeFilter: ["class"] });
+    })();
+    EOF
+  '';
+
+  # Comfy's app.css without its costly parts (see spicetify-comfy-slim.py: :has()
+  # selectors, blur, animations, the always-animating progress bar), then my overrides.
+  comfyCss =
+    pkgs.runCommand "comfy-user.css"
+      { nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.tinycss2 ])) ]; }
+      ''
+        { python3 -I ${./spicetify-comfy-slim.py} ${comfy}/Comfy/app.css; echo; cat ${./spicetify-comfy.css}; } >$out
+      '';
+
   # Applies the theme/extensions and reloads the open Spotify through its DevTools
   # port (see spotify-flags.conf) instead of restarting it. Run by the matugen/Noctalia
   # post_hook and by the spicetify-setup service below.
@@ -106,12 +148,10 @@ in
   # `apply`/`refresh` copies them into the Flatpak's own files (spotify_path).
   home.file = {
     # Comfy theme; color.ini is left out so matugen/Noctalia can write it.
-    # user.css = upstream's (it @imports Comfy's app.css) + my overrides on top
-    ".config/spicetify/Themes/Comfy/user.css".text =
-      builtins.readFile "${comfy}/Comfy/user.css" + "\n" + builtins.readFile ./spicetify-comfy.css;
-    ".config/spicetify/Themes/Comfy/app.css".source = "${comfy}/Comfy/app.css";
-    ".config/spicetify/Themes/Comfy/theme.js".source = "${comfy}/Comfy/theme.js";
-    ".config/spicetify/Themes/Comfy/theme.script.js".source = "${comfy}/Comfy/theme.script.js";
+    # spicetify only copies user.css, theme.js and assets/ into Spotify, so user.css =
+    # Comfy's slimmed app.css + my overrides on top, and theme.js = its (patched) script.
+    ".config/spicetify/Themes/Comfy/user.css".source = comfyCss;
+    ".config/spicetify/Themes/Comfy/theme.js".source = comfyScript;
     ".config/spicetify/Themes/Comfy/assets".source = "${comfy}/Comfy/assets";
 
     ".config/spicetify/Extensions/fullAppDisplay.js".source = "${builtinExtensions}/fullAppDisplay.js";
@@ -120,5 +160,6 @@ in
       "${builtinExtensions}/keyboardShortcut.js";
     ".config/spicetify/Extensions/adblock.js".source = "${adblock}/adblock/adblock.js";
     ".config/spicetify/Extensions/coverExpand.js".source = ./spicetify-cover-expand.js;
+    ".config/spicetify/Extensions/stripHoverHas.js".source = ./spicetify-strip-hover-has.js;
   };
 }
