@@ -63,7 +63,30 @@ let
 in
 {
   # graphify: code/docs -> queryable knowledge graph, exposed to Claude as a skill.
-  home.packages = [ graphify ];
+  # codegraph: per-project code index, exposed to Claude as an MCP server.
+  home.packages = [
+    graphify
+    pkgs.codegraph
+  ];
+
+  # Nix updates codegraph, so skip its check for a newer npm release.
+  home.sessionVariables.CODEGRAPH_NO_UPDATE_CHECK = "1";
+
+  # `codegraph install` adds its MCP server (`codegraph serve --mcp`, found on PATH) to
+  # ~/.claude.json, an auto-allow rule and a UserPromptSubmit hook to settings.json, and a
+  # block to CLAUDE.md. Idempotent. Telemetry is on by default; the saved "off" covers the
+  # MCP server too. Index a project with `codegraph init` in it.
+  # Runs after graphify: graphify's `# graphify` section runs to the next H1 or EOF, so
+  # its reinstall deletes any block below it, including codegraph's.
+  home.activation.codegraph =
+    let
+      cg = lib.getExe pkgs.codegraph;
+    in
+    lib.hm.dag.entryAfter [ "writeBoundary" "graphify" ] ''
+      { run --quiet ${cg} telemetry off \
+        && run --quiet ${cg} install --target claude --location global --yes </dev/null; } \
+        || warnEcho "codegraph: install for Claude Code failed, skipping"
+    '';
 
   # `graphify install` copies its skill to ~/.claude/skills/graphify and registers it in
   # ~/.claude/CLAUDE.md. Idempotent; rerun each switch so the skill tracks the package.
