@@ -52,6 +52,25 @@ let
         '';
       }
     );
+  # Mission Center 1.2.0 aborts on start: the CPU page builds its graphs from the first
+  # readings, which can list no cores, then indexes per-core graphs that don't exist.
+  # Rebuild the graphs whenever the core count changes. Drop once upstream fixes it.
+  mission-center = pkgs.mission-center.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      substituteInPlace src/performance_page/cpu.rs \
+        --replace-fail '            // Update global CPU graph' \
+          '            let core_count = dynamic_cpu_info.core_usage_percent.len();
+            if graph_widgets.len() != core_count + 2 {
+                for graph in &graph_widgets {
+                    this.usage_graphs.remove(graph);
+                }
+                this.populate_usage_graphs(core_count);
+                graph_widgets = this.graph_widgets.take();
+            }
+
+            // Update global CPU graph'
+    '';
+  });
 in
 {
 
