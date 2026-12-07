@@ -148,3 +148,21 @@
 :root :is(.main-entityHeader-shadow, [class*="PromotionDefaultNativeImage-module_image-container"]) {
 	box-shadow: var(--elevation-3) !important;
 }
+
+/* Container queries: Spotify nests ~35 query containers (app, main view, home page,
+   shelves, cards). Each layout then re-runs style and layout for every level, so one
+   full layout took 100-400 ms and moving the mouse over the home page stuttered.
+   Without them a layout takes 2-3 ms. Pages look the same, except the home shortcut
+   grid, which got its columns from a container query: set them here instead. */
+* {
+	container-type: normal !important;
+}
+:root .view-homeShortcutsGrid-grid {
+	--item-height: 48px;
+	grid-template-columns: repeat(2, 1fr);
+}
+@media (min-width: 1500px) {
+	:root .view-homeShortcutsGrid-gridOf4Columns {
+		grid-template-columns: repeat(4, 1fr);
+	}
+}
