@@ -20,6 +20,23 @@ install.sh               Arch installer (packages, stow, services, plugins)
 install-rootfs.sh        root-level setup (services, swap, hibernation, Plymouth)
 ```
 
+## What's inside
+
+| Area | Packages |
+| --- | --- |
+| Compositors | `hypr` (Hyprland, hypridle, hyprlock, hyprpaper, hyprsunset), `niri`, `umbriel`, `mangowm`, `pypr` |
+| Desktop shells and bars | `noctalia`, `DankMaterialShell`, `hyprpanel`, `ashell`, `waybar`, `hypr-dock`, `nwg-dock-hyprland` |
+| Launchers and notifications | `rofi`, `vicinae`, `swaync`, `swayosd`, `clipse` |
+| Terminals | `kitty`, `ghostty`, `ptyxis`, `waveterm` |
+| Shells | `zsh`, `fish`, `bash`, `environment.d` |
+| Multiplexers | `tmux` (submodule), `sesh`, `herdr` |
+| Editors | `nvim` (submodule), `zed`, `micro` |
+| Theming | `matugen` (colors from the wallpaper), `gtk`, `qt`, `waypaper`, `wallpapers` (submodule) |
+| Files and media | `yazi`, `nautilus`, `templates`, `zathura`, `mpv`, `cava`, `spicetify`, `fum`, `television` |
+| System tools | `btop`, `fastfetch`, `gitfetch`, `better-control`, `gpu-screen-recorder`, `libinput-gestures`, `ydotool`, `podman` |
+| AI | `ollama`, `opencode` |
+| Other | `zen-browser`, `conda`, `apps` (wrappers and desktop entries), `scripts` (helper commands), `nixos-config` (NixOS flake) |
+
 ## Install on Arch
 
 ```sh
@@ -63,7 +80,7 @@ home-manager switch --flake path:.#<username>
 - Hyprland plugins (hyprglass, hyprbars, hyprspace) built against the installed Hyprland, with local patches, so there's no hyprpm.
 - GPU drivers, PipeWire audio, Bluetooth, networking and firewall, fonts and the system theme.
 - Power: suspend on a short power-button press, USB input devices kept awake, Bluetooth adapters allowed to wake the laptop.
-- Swap and hibernation, Nix garbage collection and store optimisation.
+- Swap and hibernation, Nix garbage collection and store optimization.
 - Location through GeoClue, with a small agent that follows GNOME's Location switch.
 
 ### Home (`home-manager/`)
