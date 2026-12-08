@@ -136,8 +136,12 @@ opacity = 1.0
 title_bar = "off"
 
 [[window_rule]]
-match.title = ["^meet\\.google\\.com is sharing your screen\\.$", "^web\\.bale\\.ai is sharing your screen\\.$",
-               "^web\\.whatsapp\\.com is sharing your screen\\.$", "^www\\.instagram\\.com is sharing your screen\\.$"]
+match.title = [
+  "^meet\\.google\\.com is sharing your screen\\.$",
+  "^web\\.bale\\.ai is sharing your screen\\.$",
+  "^web\\.whatsapp\\.com is sharing your screen\\.$",
+  "^www\\.instagram\\.com is sharing your screen\\.$",
+]
 default_floating = true
 default_position = { x = 2, y = 2, anchor = "bottom_right" }
 default_focused = false
@@ -146,8 +150,12 @@ border_width = 0
 # ================================================================ Workspaces
 # By number (1 = first named workspace, ...): the names live only in workspaces.defaults.toml.
 [[window_rule]]
-match.app_id = ["^org\\.telegram\\.desktop$", "^chrome-web\\.whatsapp\\.com__-Default$",
-                "^chrome-www\\.instagram\\.com__-Default$", "^hiddify$"]
+match.app_id = [
+  "^org\\.telegram\\.desktop$",
+  "^chrome-web\\.whatsapp\\.com__-Default$",
+  "^chrome-www\\.instagram\\.com__-Default$",
+  "^hiddify$",
+]
 default_scrolling_extent = 0.55
 default_workspace = 1   # En
 
@@ -169,7 +177,12 @@ default_workspace = 2   # Ma
 # (full-width column); dwindle/master/stacking place them normally.
 [[window_rule]]
 match.app_id = ["^google-chrome$", "^microsoft-edge$", "^zen$", "^firefox$"]
-match.title = [".*Google Chrome$", ".*Microsoft.*Edge$", ".*Zen Browser$", ".*Mozilla Firefox$"]
+match.title = [
+  ".*Google Chrome$",
+  ".*Microsoft.*Edge$",
+  "^(?!.*Little Zen$).*Zen Browser$",
+  ".*Mozilla Firefox$",
+]
 default_scrolling_extent = 1.0
 default_workspace = 3   # We
 
@@ -205,8 +218,13 @@ title_bar = "off"
 # ================================================================ Privacy
 # Hide these windows from screencasts and screenshots.
 [[window_rule]]
-match.app_id = ["^org\\.telegram\\.desktop$", "^chrome-web\\.whatsapp\\.com__-Default$",
-                "^chrome-www\\.instagram\\.com__-Default$", "^v2rayN$", "^Throne$"]
+match.app_id = [
+  "^org\\.telegram\\.desktop$",
+  "^chrome-web\\.whatsapp\\.com__-Default$",
+  "^chrome-www\\.instagram\\.com__-Default$",
+  "^v2rayN$",
+  "^Throne$",
+]
 block_capture = true
 
 # ================================================================ Misc
@@ -240,9 +258,16 @@ match.is_scratchpad = true
 title_bar = "forced"
 
 [[window_rule]]
-match.title = ["^fum$", "^cava$", "^Floating Window - Show Me The Key$", "^Meet - .*$",
-               "^WhatsApp call$", "^web\\.whatsapp\\.com/call/popout$",
-               "^(Picture-in-Picture|Picture in picture)$", ".* is sharing your screen\\.$"]
+match.title = [
+  "^fum$",
+  "^cava$",
+  "^Floating Window - Show Me The Key$",
+  "^Meet - .*$",
+  "^WhatsApp call$",
+  "^web\\.whatsapp\\.com/call/popout$",
+  "^(Picture-in-Picture|Picture in picture)$",
+  ".* is sharing your screen\\.$",
+]
 title_bar = "off"
 
 [[window_rule]]
