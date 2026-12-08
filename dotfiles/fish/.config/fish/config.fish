@@ -115,6 +115,10 @@ fish_add_path ~/.local/bin
 # Add Nix to path
 # fish_add_path ~/.nix-profile/bin
 
+# Shortcuts
+alias lg lazygit
+alias n nvim
+
 # NixOS Aliases
 ## The following aliases will update the system too.
 alias update-flake "sudo nix flake update --flake path:$HOME/dotfiles/dotfiles/nixos-config/.config/nixos-config/"
