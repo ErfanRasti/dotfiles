@@ -202,6 +202,10 @@ bindkey -M vicmd '^[s' sudo-command-line
 # update-all alias
 alias update-all="exec ~/update-all.sh"
 
+# Shortcuts
+alias lg="lazygit"
+alias n="nvim"
+
 
 # Setup yazi to change the CWD
 function y() {
