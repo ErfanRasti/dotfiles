@@ -373,7 +373,6 @@ in
       ps.pygobject3
       ps.pywayland
     ]))
-    matlab
     lua
     lua5
     luarocks
