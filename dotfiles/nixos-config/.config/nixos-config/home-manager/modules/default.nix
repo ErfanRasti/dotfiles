@@ -8,6 +8,7 @@
     ./gnome-extensions.nix
     ./gnome-circle.nix
     ./comsol.nix
+    ./matlab.nix
     ./mathematica.nix
     ./claude.nix
     ./meet-mic.nix

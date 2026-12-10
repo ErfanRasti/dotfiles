@@ -1,7 +1,6 @@
 {
   stateVersion,
   username,
-  inputs,
   ...
 }:
 {
@@ -16,13 +15,6 @@
   };
 
   nixpkgs.overlays = [
-    inputs.nix-matlab.overlay
-    # nix-matlab's library list, minus gtk2 and the deprecated xorg names (see matlab-libs.nix).
-    (final: prev: {
-      matlab = prev.matlab.override {
-        targetPkgs = import ./modules/matlab-libs.nix inputs;
-      };
-    })
     # Discord 1.0.171 dropped the legacy module updater, so the modules nixpkgs stages
     # into ~/.config/discord/<version>/modules are never loaded and startup dies with
     # "Cannot find module 'discord_desktop_core'". Point it at the store modules instead.

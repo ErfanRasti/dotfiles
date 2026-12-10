@@ -73,7 +73,7 @@ let
       # LiveLink for MATLAB (`comsol mphserver matlab`) starts MATLAB in an xterm
       xterm
     ]
-    # LiveLink for MATLAB starts ~/matlab inside this FHS env, so it needs
+    # LiveLink for MATLAB starts ~/matlab/<release> inside this FHS env, so it needs
     # MATLAB's libraries too (libpam, libXt, ...): the same list as the matlab package.
     ++ import ./matlab-libs.nix inputs pkgs;
 

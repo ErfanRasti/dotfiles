@@ -92,7 +92,7 @@ home-manager switch --flake path:.#<username>
 - Web apps (WhatsApp, Instagram) as Chromium app windows, and desktop entries for Chrome, Edge and VS Code.
 - Meet-Mic: a virtual microphone that mixes the laptop mic with Spotify, for playing music into calls.
 - Claude Code settings, plugin marketplaces and plugins, plus graphify and CodeGraph.
-- MATLAB (through nix-matlab), Mathematica and COMSOL.
+- MATLAB (one launcher per release in `~/matlab/<release>`), Mathematica and COMSOL.
 
 ## Desktop
 
@@ -182,7 +182,7 @@ home-manager switch --flake path:.#<username>
 - `system_resume.sh`: keeps Wi-Fi, Bluetooth, mute and volume the same across suspend, logout and reboot.
 - `update_all.sh`: updates pacman/AUR packages, Flatpaks and LazyVim plugins in one go.
 
-`apps` adds wrappers in `~/.local/bin` for Chrome, Edge and VLC (and `noctalia` adds one for `noctalia-shell`) that start whichever install exists (native, `-stable` or Flatpak), so the same desktop entries work on Arch and NixOS. It also sets up MATLAB's environment.
+`apps` adds wrappers in `~/.local/bin` for Chrome, Edge and VLC (and `noctalia` adds one for `noctalia-shell`) that start whichever install exists (native, `-stable` or Flatpak), so the same desktop entries work on Arch and NixOS.
 
 ## Submodules
 

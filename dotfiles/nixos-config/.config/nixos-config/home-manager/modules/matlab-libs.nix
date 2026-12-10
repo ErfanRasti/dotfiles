@@ -1,10 +1,10 @@
-# MATLAB's runtime libraries: nix-matlab's list (common.nix), for the matlab overlay
-# (home.nix) and COMSOL's LiveLink (comsol.nix).
+# MATLAB's runtime libraries: nix-matlab's list (common.nix), for the MATLAB
+# launchers (matlab.nix) and COMSOL's LiveLink (comsol.nix).
 #
 # common.nix still uses `pkgs.xorg.*`, which nixpkgs deprecated: every access prints
 # an evaluation warning. Hand it a `xorg` set made of the new top-level names instead,
 # so new libraries upstream adds are still picked up, without the warnings.
-# gtk2 is dropped: nixpkgs marks it broken and R2024a doesn't link it.
+# gtk2 is dropped: nixpkgs marks it broken and neither R2024a nor R2026b links it.
 inputs: pkgs:
 let
   xorg = {
