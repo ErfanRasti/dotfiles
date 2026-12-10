@@ -93,11 +93,6 @@
       flake = false;
     };
 
-    gsr-ui-nix = {
-      url = "github:rPlakama/gsr-ui-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # `follows` so it doesn't pull its own copy of nixpkgs.
     nix-software-center = {
       url = "github:snowfallorg/nix-software-center";
