@@ -113,7 +113,6 @@
   environment.pathsToLink = [ "share/thumbnailers" ];
 
   programs.gpu-screen-recorder = {
-    package = inputs.gsr-ui-nix.packages.${pkgs.stdenv.hostPlatform.system}.gpu-screen-recorder;
     enable = true;
     ui.enable = true;
   };
