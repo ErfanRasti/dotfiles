@@ -189,7 +189,7 @@ window-rule {
 
 window-rule {
   match app-id=r#"^MATLAB.*"#
-  exclude title="MATLAB" app-id="MATLAB R2024a"
+  exclude title="MATLAB" app-id=r#"^MATLAB R\d{4}[ab]$"#
     // r#" ... "# is a raw string literal.
     // ^ → start of the string
     // MATLAB → must begin with the word “MATLAB”
@@ -199,8 +199,8 @@ window-rule {
 }
 
 window-rule {
-  match title="MATLAB" app-id="MATLAB R2024a"
-  exclude title="MATLAB R2024a" app-id="MATLAB R2024a"
+  match title="MATLAB" app-id=r#"^MATLAB R\d{4}[ab]$"#
+  exclude title=r#"MATLAB R\d{4}[ab]"# app-id=r#"^MATLAB R\d{4}[ab]$"#
   default-column-width { fixed 400; }
   default-window-height { fixed 400; }
 
