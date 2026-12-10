@@ -14,3 +14,10 @@ focus_at_startup = true
 # [events]
 # lid_close = "umbriel msg output-disable eDP-1"
 # lid_open = "umbriel msg output-enable eDP-1"
+
+[general]
+# Give X11 apps (MATLAB) the physical resolution instead of upscaling them by the
+# fractional scale above, which blurs their text. They scale themselves with
+# Xft.dpi 125 (autostarts.toml) and umbriel's XSETTINGS. Global only (no per-app
+# rule exists), and it needs an umbriel restart: log out and back in.
+xwayland_native_resolution = true
