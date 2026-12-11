@@ -124,6 +124,11 @@
   services.udev.extraRules = ''
     SUBSYSTEM=="drm", KERNEL=="card[0-9]*", DRIVERS=="nvidia", TAG+="mutter-device-ignore"
     SUBSYSTEM=="drm", KERNEL=="card[0-9]*", DRIVERS=="i915", TAG+="mutter-device-preferred-primary"
+
+    # The dGPU's HDMI audio function has no port behind it (HDMI is on the iGPU).
+    # It kept failing to wake from D3cold every ~2 s, each try flooding PCIe AER
+    # errors that stalled input (the pointer froze mid-move). Drop the function.
+    ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x040300", ATTR{remove}="1"
   '';
 
   system.activationScripts.nvidia-bus-ids =
