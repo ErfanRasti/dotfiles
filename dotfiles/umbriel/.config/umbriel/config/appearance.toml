@@ -9,11 +9,13 @@ corner_radius = 10
 prefer_no_csd = true
 opaque_fullscreen = true
 
+# Large, soft macOS-style shadow. Overview workspace previews use this shadow too
+# (umbriel has no separate overview shadow key).
 [appearance.shadow]
 enabled = true
-softness = 10
+softness = 24
 offset_x = 0
-offset_y = 5
+offset_y = 8
 
 # Liquid-glass frost: wide, vivid and slightly brightened (see config/glass.toml).
 [appearance.blur]
@@ -25,6 +27,9 @@ saturation = 1.8  # vivid colours bleeding through, like macOS
 brightness = 1.05
 contrast = 0.95
 optimized = true  # cheap cached wallpaper blur (false = live "x-ray" blur of windows behind)
+# Ignore app blur requests (ext_background_effect_v1): GTK 4 apps like Nautilus send an empty
+# region, which turns blur off even with blur = true. The window rules decide instead.
+client_requests = false
 
 # Tab groups (Mod+G): titled tabs in the same font as noctalia / the title bars.
 # Switch tabs with Mod+Ctrl+Alt+H / Mod+Ctrl+Alt+L (or click / scroll the bar);
@@ -55,6 +60,7 @@ buttons = [
 button_corner_radius = 100 # perfect circles (clamped to half the button size)
 button_glyph = "hover" # x / □ / _ symbols appear only while the pointer is over a button
 button_background = true
+title_align = "center" # macOS-style centered title
 
 # ---------------------------------------------------------------- animations
 # Hyprland-style motion using umbriel's built-in styles (popin / slide) driven by
