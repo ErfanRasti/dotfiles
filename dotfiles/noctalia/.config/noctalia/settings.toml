@@ -191,7 +191,7 @@ show_week_numbers = false
 box_height = 296.0
 box_width = 256.0
 cx = 1384.0
-cy = 512.0 # anchor: top
+cy = 512.0                          # anchor: top
 placement_height = 864.0
 placement_width = 1536.0
 rotation = 0.0
@@ -220,7 +220,7 @@ rotation = 0.0
 type = "media_player"
 
 [desktop_widgets.widget.desktop-media.settings]
-album_art_background = false
+album_art_background = true
 background = true
 background_color = "surface"
 background_opacity = 0.92
@@ -508,7 +508,7 @@ title = "󰁹  --%"
 box_height = 48.0
 box_width = 500.0
 cx = 730.0
-cy = 521.0 # anchor: hint
+cy = 521.0                # anchor: hint
 placement_height = 864.0
 placement_width = 1536.0
 rotation = 0.0
@@ -527,10 +527,10 @@ show_when_idle = true
 
 # The password panel turned, a little larger (+10 x +6) and on the same center.
 [lockscreen_widgets.widget.lockscreen-login-back]
-box_height = 202.0 # anchor: login
+box_height = 202.0       # anchor: login
 box_width = 730.0
 cx = 768.0
-cy = 690.0 # anchor: login
+cy = 690.0               # anchor: login
 placement_height = 864.0
 placement_width = 1536.0
 rotation = -0.0349       # -2 degrees (noctalia uses radians)
@@ -546,7 +546,7 @@ shadow = false
 title = " "
 
 [lockscreen_widgets.widget.lockscreen-login-box]
-box_height = 196.0 # anchor: login (noctalia fixes the panel's height)
+box_height = 196.0       # anchor: login (noctalia fixes the panel's height)
 box_width = 720.0
 cx = 768.0
 cy = 690.0
@@ -578,7 +578,7 @@ show_session_buttons = true
 box_height = 112.0
 box_width = 112.0
 cx = 1048.0
-cy = 500.0 # anchor: hint
+cy = 500.0               # anchor: hint
 placement_height = 864.0
 placement_width = 1536.0
 rotation = 0.0
@@ -593,7 +593,7 @@ opacity = 1.0
 box_height = 34.0
 box_width = 150.0
 cx = 1095.0
-cy = 430.0 # anchor: hint
+cy = 430.0               # anchor: hint
 placement_height = 864.0
 placement_width = 1536.0
 rotation = 0.2094        # 12 degrees (noctalia uses radians)
@@ -649,7 +649,11 @@ layer = "overlay"
 background_opacity = 0.6
 
 [plugins]
-enabled = ["dotfiles/week-weather", "dotfiles/desktop-icons", "dotfiles/privacy"] # ~/.local/share/noctalia/plugins (stowed from this package)
+enabled = [
+  "dotfiles/week-weather",
+  "dotfiles/desktop-icons",
+  "dotfiles/privacy",
+] # ~/.local/share/noctalia/plugins (stowed from this package)
 
 [shell]
 # Feed audio spectrum data to umbriel (used by the Spotify wave border effect).
@@ -829,7 +833,7 @@ font_scale = 1.2
 show_workspace_label = true
 
 [widget.control-center]
-glyph = "niri"
+glyph = "snowflake"
 
 [control_center.calendar]
 show_events_location = true
