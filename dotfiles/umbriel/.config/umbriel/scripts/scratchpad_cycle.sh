@@ -1,22 +1,26 @@
 #!/usr/bin/env bash
-# Cycle between the windows of whichever scratchpad is currently shown.
+# Mod+Tab / Mod+Shift+Tab: next / previous window.
 #
-# Usage: scratchpad_cycle.sh [focus|show]
-#   focus (default): focus the next window of the shown scratchpad (all stay visible)
-#   show:            show only the next window of the shown scratchpad (one at a time)
-# With no scratchpad shown it falls back to switching between floating and tiled windows.
+# Usage: scratchpad_cycle.sh [next|prev]
+#   shown scratchpad   -> its windows, left to right, wrapping; all stay visible
+#   stacking workspace -> the next / previous window in layout order
+#   otherwise          -> switch between floating and tiled windows
 
-action="${1:-focus}"
+exec >/dev/null 2>&1 # nothing below prints anything useful; $(...) still captures jq
+step=1; [[ "$1" == prev ]] && step=-1
 
-pad="$(umbriel windows --json | jq -r '
-  [ .[] | select(.scratchpad != "" and .visible) ] | first | .scratchpad // empty')"
+# Shown scratchpad windows sorted by position; from the active one (none: before the first
+# or after the last) step once. jq's negative index counts from the end, so -1 wraps.
+id="$(umbriel windows --json | jq -r --argjson s "$step" '
+  [ .[] | select(.scratchpad != "" and .visible) ] | sort_by(.x, .y)
+  | if . == [] then empty
+    else ((map(.active) | index(true)) // (if $s > 0 then -1 else 0 end)) as $i
+      | .[($i + $s) % length].id end')"
+[[ -n "$id" ]] && exec umbriel msg window-focus "$id"
 
-if [[ -z "$pad" ]]; then
-  umbriel msg window-focus-switch-floating >/dev/null 2>&1
-  exit 0
+if umbriel workspaces --json | jq -e 'any(.[]; .focused and .layout == "stacking")'; then
+  [[ $step == 1 ]] && act=window-focus-next || act=window-focus-previous
+else
+  act=window-focus-switch-floating
 fi
-
-case "$action" in
-  show) umbriel msg scratchpad-window-show-next "$pad" >/dev/null 2>&1 ;;
-  *)    umbriel msg scratchpad-focus-next "$pad" >/dev/null 2>&1 ;;
-esac
+exec umbriel msg "$act"

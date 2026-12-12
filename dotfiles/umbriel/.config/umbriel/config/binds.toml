@@ -92,7 +92,7 @@
 "Mod" = { action = "overview-toggle", repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+F" = { action = "window-toggle-floating", repeat = false }
-"Mod+Tab" = "spawn ~/.config/umbriel/scripts/scratchpad_cycle.sh focus" # next window in the open scratchpad, else floating<->tiled
+"Mod+Tab" = "spawn ~/.config/umbriel/scripts/scratchpad_cycle.sh next" # next window: open scratchpad, else stacking workspace, else floating<->tiled
 "Mod+G" = { action = "column-toggle-tabbed", repeat = false }
 # Switch between the tabs of a tab group (wraps around at the ends)
 "Mod+Ctrl+Alt+H" = "column-focus-tab-previous"
@@ -251,7 +251,7 @@
 "Mod+W" = { action = "spawn ~/.config/umbriel/scripts/scratchpad_window.sh", repeat = false }                     # store / take out (follows it, closes the scratchpad)
 "Mod+Shift+W" = { action = "spawn ~/.config/umbriel/scripts/set_layout.py --scratchpad default", repeat = false } # show (cascaded) / hide
 "Mod+Ctrl+W" = { action = "window-restore-from-scratchpad", repeat = false }                                      # just take it out (scratchpad stays open, no follow)
-"Mod+Shift+Tab" = "spawn ~/.config/umbriel/scripts/scratchpad_cycle.sh show"                                      # show the open scratchpad's windows one at a time
+"Mod+Shift+Tab" = "spawn ~/.config/umbriel/scripts/scratchpad_cycle.sh prev"                                      # previous window: open scratchpad, else stacking workspace
 
 # ============================================================== Mouse wheel
 "Mod+WheelDown" = { action = "workspace-next", cooldown_ms = 150 }
