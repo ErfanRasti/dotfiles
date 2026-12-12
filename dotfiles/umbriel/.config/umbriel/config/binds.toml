@@ -87,6 +87,8 @@
 
 # ============================================================== Windows
 "Mod+O" = { action = "overview-toggle", repeat = false }
+# Spread: every window of every workspace side by side, pick one (also four-finger swipe down).
+"Mod+Shift+O" = { action = "overview-toggle spread", repeat = false }
 "Mod" = { action = "overview-toggle", repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+F" = { action = "window-toggle-floating", repeat = false }
