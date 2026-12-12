@@ -6,7 +6,7 @@
 # ================================================================ All windows
 [[window_rule]]
 blur = true
-opacity = 0.8                 # see-through enough for the glass blur to show
+opacity = 0.8                     # see-through enough for the glass blur to show
 default_maximize_to_edges = false
 
 # Keep noctalia windows fully opaque.
@@ -89,7 +89,7 @@ default_floating_size = { width = 0.7, height = 0.7 }
 
 [[window_rule]]
 match.app_id = "^zen$"
-match.title = ["^File Upload$", "Little Zen$"]   # dialog, Little Zen windows
+match.title = ["^File Upload$", "Little Zen$"]        # dialog, Little Zen windows
 default_floating = true
 default_floating_size = { width = 0.7, height = 0.7 }
 
@@ -157,21 +157,21 @@ match.app_id = [
   "^hiddify$",
 ]
 default_scrolling_extent = 0.55
-default_workspace = 1   # En
+default_workspace = 1 # En
 
 [[window_rule]]
 match.app_id = ["^spotify$", "^v2rayN$", "^Throne$"]
 default_scrolling_extent = 0.65
-default_workspace = 1   # En
+default_workspace = 1                                # En
 
 [[window_rule]]
 match.app_id = "^uget-gtk$"
 default_scrolling_extent = 0.65
-default_workspace = 3   # We
+default_workspace = 3           # We
 
 [[window_rule]]
 match.app_id = "^kitty-main$"
-default_workspace = 2   # Ma
+default_workspace = 2         # Ma
 
 # Browsers on workspace 3, in its current layout: the extent only applies to scrolling
 # (full-width column); dwindle/master/stacking place them normally.
@@ -184,7 +184,7 @@ match.title = [
   ".*Mozilla Firefox$",
 ]
 default_scrolling_extent = 1.0
-default_workspace = 3   # We
+default_workspace = 3 # We
 
 # ================================================================ MATLAB
 [[window_rule]]
@@ -256,6 +256,10 @@ blur_ignore_alpha = 0.3
 [[window_rule]]
 match.is_scratchpad = true
 title_bar = "forced"
+
+
+[[window_rule]]
+blur_optimized = true
 
 [[window_rule]]
 match.title = [
