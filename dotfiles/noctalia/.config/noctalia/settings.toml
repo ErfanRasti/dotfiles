@@ -827,6 +827,7 @@ style = "regular"
 [widget.taskbar]
 capsule_radius = "auto"
 group_by_workspace = true
+group_single_icon_per_app = true
 icon_scale = 1.5
 scale = 1.0
 font_scale = 1.2
