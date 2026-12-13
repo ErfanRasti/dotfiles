@@ -34,6 +34,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import umbriel_ipc as ipc  # noqa: E402
+import scratch_slide  # noqa: E402
 
 STATE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "toggle_app")
 FLOAT = (0.65, 0.7)  # default --float size, as fractions of the screen
@@ -232,6 +233,7 @@ def main():
 
     if hiding:
         bar_off(app_id)  # slides away without gaining the scratchpad bar
+        scratch_slide.hide([wid])  # up off the screen first, if floating
         act("window-move-to-scratchpad")
         pid = os.getpid()
         if os.fork() == 0:  # restore after the hide animation, without blocking the key

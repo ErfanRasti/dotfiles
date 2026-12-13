@@ -31,6 +31,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import umbriel_ipc as ipc  # noqa: E402
+import scratch_slide  # noqa: E402
 
 CFG = os.path.expanduser("~/.config/umbriel/config")
 STATE = f"{CFG}/workspaces.state.toml"
@@ -192,7 +193,12 @@ def scratchpad(name):
     def members():
         return [w for w in ipc.query("windows") if w["scratchpad"] == name]
 
-    was_shown = any(w["visible"] for w in members())
+    all_members = members()
+    was_shown = any(w["visible"] for w in all_members)
+    if was_shown:  # slide them up off the screen first (scripts/scratch_slide.py)
+        scratch_slide.hide()
+    elif len(all_members) >= 2:  # cascaded below: they slide down from the top to the cascade
+        scratch_slide.forget([w["id"] for w in all_members])
     ipc.action("scratchpad-toggle", scratchpad=name)
     if was_shown or not wait_until(lambda: any(w["visible"] for w in members()), timeout=0.6):
         return  # it was hidden (or is empty)
