@@ -210,6 +210,10 @@ in
     # codex
     claude-code
     inputs.claude-desktop.packages.${stdenv.hostPlatform.system}.claude-desktop
+    gemini-cli
+    antigravity-cli
+    antigravity # ide
+    antigravity-hub
 
     # Browsers
     (inputs.zen-browser.packages.${stdenv.hostPlatform.system}.default.override {
