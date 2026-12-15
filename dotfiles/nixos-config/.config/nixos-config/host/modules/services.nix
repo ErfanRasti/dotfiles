@@ -10,6 +10,9 @@
       animation = "matrix";
       battery_id = "BAT0";
       bigclock = "en";
+      # Workaround: nixpkgs' ly module renamed tty -> x_vt but its systemd
+      # unit still reads finalConfig.tty. Drop once upstream is fixed.
+      tty = 1;
     };
   };
   services.desktopManager.gnome.enable = true;
