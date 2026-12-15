@@ -1,6 +1,6 @@
 # MATLAB releases, each installed in ~/matlab/<release> (e.g. ~/matlab/r2026b).
 # For every release in `releases` you get a `matlab-<release>` command and a
-# "MATLAB <release>" desktop entry. `matlab` runs the last (newest) one.
+# "MATLAB <release>" desktop entry. `matlab` runs the newest one installed.
 # `matlab-shell` is a bash in MATLAB's FHS env: run installers from it and pick
 # ~/matlab/<release> as the install folder. It runs with no_new_privs, so sudo
 # (and `nh os switch`) fail inside it: `exit` first.
@@ -51,7 +51,13 @@ in
 {
   home.packages = map launcher releases ++ [
     (matlabEnv "matlab-shell" "bash")
-    (pkgs.writeShellScriptBin "matlab" ''exec ${id (lib.last releases)} "$@"'')
+    # newest release that is actually installed
+    (pkgs.writeShellScriptBin "matlab" ''
+      for r in ${lib.concatStringsSep " " (map lib.toLower (lib.reverseList releases))}; do
+        [ -e "$HOME/matlab/$r/bin/matlab" ] && exec matlab-$r "$@"
+      done
+      echo "matlab: no release installed in ~/matlab" >&2; exit 1
+    '')
   ];
 
   xdg.desktopEntries = lib.listToAttrs (
