@@ -242,7 +242,7 @@ launcher_icon = "apps"
 launcher_position = "end"
 main_axis_padding = 0
 pinned = [
-  "yazi",
+  "org.gnome.Nautilus",
   "zen",
   "google-chrome",
   "firefox",
@@ -251,7 +251,9 @@ pinned = [
   "kitty",
   "com.spotify.Client",
   "org.telegram.desktop",
+  "discord",
   "microsoft-edge",
+  "yazi",
   "dev.mufeed.Wordbook",
 ]
 reserve_space = true
