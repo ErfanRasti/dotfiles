@@ -48,5 +48,9 @@
   # On demand only: nordvpnd is socket-activated by the CLI/GUI, no tray helper at login.
   systemd.services.nordvpnd.wantedBy = lib.mkForce [ ];
   systemd.user.services.norduserd.wantedBy = lib.mkForce [ ];
+  # The socket unit creates /run/nordvpn as root:root, so the group can't reach the
+  # socket until nordvpnd runs. Own it from boot and keep it when the daemon stops.
+  systemd.tmpfiles.rules = [ "d /run/nordvpn 0750 nordvpn nordvpn -" ];
+  systemd.services.nordvpnd.serviceConfig.RuntimeDirectoryPreserve = "yes";
 
 }
