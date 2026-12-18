@@ -662,7 +662,7 @@ enabled = [
 umbriel_audio_provider_enabled = true
 font_family = "CaskaydiaCove NF"
 niri_overview_type_to_launch_enabled = true
-umbriel_overview_type_to_launch_enabled = true
+umbriel_overview_type_to_launch_enabled = false
 password_style = "random"
 polkit_agent = true
 screen_time_enabled = true
@@ -830,10 +830,11 @@ style = "regular"
 capsule_radius = "auto"
 group_by_workspace = true
 group_single_icon_per_app = true
-icon_scale = 1.5
+icon_scale = 1.2
 scale = 1.0
 font_scale = 1.2
 show_workspace_label = true
+show_active_indicator = true
 
 [widget.control-center]
 glyph = "snowflake"
