@@ -5,7 +5,7 @@
 # (Mod+W / Mod+Shift+W; see the "Scratchpad" sections of binds.toml and rules.toml).
 
 [workspaces]
-back_and_forth = true        # pressing Mod+<current> jumps back to the previous one
+back_and_forth = true # pressing Mod+<current> jumps back to the previous one
 empty_above = false
 
 # The workspace list itself lives in config/workspaces.defaults.toml (tracked defaults).
@@ -18,10 +18,11 @@ empty_above = false
 zoom = 0.5
 background_blur = true
 workspace_wallpaper = true
+shortcut_keys = "1234567890"
 
 # Hot corner: pushing the pointer into the top-left corner opens the overview,
 # doing it again closes it.
 [hot_corners.top_left]
 enabled = true
-delay_ms = 100           # near-instant, but ignores brief accidental touches
+delay_ms = 100             # near-instant, but ignores brief accidental touches
 action = "overview-toggle"
