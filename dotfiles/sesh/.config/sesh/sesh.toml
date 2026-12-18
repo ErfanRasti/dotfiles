@@ -6,7 +6,7 @@ startup_command = "ls"
 [[session]]
 name = "configure"
 path = "~/dotfiles"
-windows = [" arch-setup", " dotfiles", "󱜙 opencode"]
+windows = [" arch-setup", " dotfiles", "󱜙 claude", "󰚰 update"]
 
 [[window]]
 path = "~/projects/arch-setup/"
@@ -22,3 +22,20 @@ startup_script = "nvim"
 path = "~/dotfiles/"
 name = "󱜙 opencode"
 startup_script = "opencode"
+
+[[window]]
+path = "~/dotfiles/"
+name = "󱜙 claude"
+startup_script = "claude"
+
+[[window]]
+path = "~/dotfiles/"
+name = "󰚰 update"
+
+# Types the home update into this pane and the OS update into a new right
+# pane, without pressing Enter. clear hides this setup line.
+startup_script = """\
+  tmux send-keys -t $TMUX_PANE 'nh home switch --update' \\; \
+  split-window -h -t $TMUX_PANE \\; \
+  send-keys 'nh os switch --update'; \
+  clear"""
