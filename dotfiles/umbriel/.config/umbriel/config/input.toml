@@ -20,6 +20,29 @@ sensitivity = 0.4
 # disable_on_external_mouse = true
 # drag_lock = "off"
 
+# Swipe gestures. Keys are the direction the fingers move (natural_scroll does not
+# change which key fires, only which way the content follows).
+#   "workspaces"      along the workspace axis: switch workspace; across it: scroll the strip
+#   "overview"        open the workspace overview (opposite swipe closes it)
+#   "overview_spread" open the spread overview (opposite swipe closes it)
+#   "none"            do nothing (if all 4 directions are "none", swipes go to the app)
+[input.touchpad.gestures.three_finger]
+up = "workspaces"
+down = "workspaces"
+left = "workspaces"   # scroll the window strip left/right
+right = "workspaces"
+
+[input.touchpad.gestures.four_finger]
+up = "overview"
+down = "overview_spread"
+left = "workspaces"
+right = "workspaces"
+
+# Touchscreen. umbriel has no multi-finger touchscreen gestures; only these two keys exist.
+[input.touch]
+enabled = true
+map_to_output = "eDP-1" # keep touch on the laptop panel even with external monitors
+
 [input.mouse]
 # natural_scroll = true
 # sensitivity = 0.2
