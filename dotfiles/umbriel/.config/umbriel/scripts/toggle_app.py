@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """App toggle, using umbriel's default scratchpad.
 
-Usage: toggle_app.py [--float[=WxH]] [--center] <app-id> <command...> [--float[=WxH]] [--center]
+Usage: toggle_app.py [options] <app-id> <command...> [options]
+Options: --float[=WxH]  --force-float[=WxH]  --center
 The options go before <app-id> or at the very end (they are then not passed to <command>).
 --float opens the app floating and centered, WxH of the screen (default 0.65x0.7).
+--force-float does the same on every toggle, not only at launch: the window is floated (even
+  if it was tiled or a window rule placed it), sized to WxH and centered before it goes into
+  the scratchpad and again when it comes back, so it always shows up the same.
 --center puts the window (when floating) back in the middle of its output on every toggle,
   even after it was moved by hand, so a dropdown always shows up in the same place.
 Only the window this script started is toggled (its id is kept in $XDG_RUNTIME_DIR/toggle_app/);
@@ -128,35 +132,46 @@ def wait_for(wid, ok):
     return None
 
 
-def make_floating(wid, size):
-    """Float <wid>, resize it to <size> (fractions of its output) and center it."""
-    if not focus(wid):
+def fit(wid, size, force=False):
+    """Float <wid>, resize it to <size> (fractions of its output) and center it.
+    Without <force>, a window that is already floating is left as it is."""
+    if not focus(wid):  # the resize actions work on the focused window
         return
-    if wait_for(wid, lambda w: True)["floating"]:
-        return  # a window rule already floated, sized and placed it: never tile it back
-    act("window-toggle-floating", window=wid)
-    w = wait_for(wid, lambda w: w["floating"])
+    w = wait_for(wid, lambda w: True)
     if not w:
         return
+    if not w["floating"]:
+        act("window-toggle-floating", window=wid)
+    elif not force:
+        return  # a window rule already floated, sized and placed it: never tile it back
     out = next(o for o in ipc.query("outputs") if o["name"] == w["output"])["logical_size"]
     ow, oh = out["width"], out["height"]
-    act("window-modify-width-right", delta=round(size[0] - w["w"] / ow, 4))
-    act("window-modify-height-down", delta=round(size[1] - w["h"] / oh, 4))
-    # Center once the resize has fully landed: it has left the start size (if a change was
-    # asked for) and held still for 5 polls. Earlier, a stale size leaves it off-center.
-    start = prev = (w["w"], w["h"])
-    moved = abs(size[0] * ow - start[0]) < 2 and abs(size[1] * oh - start[1]) < 2
+    tw, th = size[0] * ow, size[1] * oh
+    # Only relative resizes exist, and right after floating the window may still report its
+    # tiled size. So measure once it is floating and its size held still for 8 polls (~80 ms),
+    # nudge it, and measure again. Stop when it is close or stops moving (a terminal snaps
+    # to whole rows and never lands exactly).
+    prev = last = None
     still = 0
 
-    def settled(w):
-        nonlocal prev, still, moved
+    def held(w):
+        nonlocal prev, still
         cur = (w["w"], w["h"])
-        moved = moved or cur != start
         still = still + 1 if cur == prev else 0
         prev = cur
-        return moved and still >= 4
+        return w["floating"] and still >= 7
 
-    wait_for(wid, settled)
+    for _ in range(3):
+        prev, still = None, 0
+        w = wait_for(wid, held)
+        if not w or prev == last:
+            break
+        last = prev
+        dw, dh = tw - w["w"], th - w["h"]
+        if abs(dw) < 2 and abs(dh) < 2:
+            break
+        act("window-modify-width-right", delta=round(dw / ow, 4))
+        act("window-modify-height-down", delta=round(dh / oh, 4))
     recenter(wid)
 
 
@@ -165,7 +180,7 @@ def recenter(wid):
     act("window-move-to", anchor="center", x=0, y=0, window=wid)
 
 
-def spawn(cmd, app_id, state, windows, size, center):
+def spawn(cmd, app_id, state, windows, size, force, center):
     """Start <cmd> and save the id of the window it opens as the one to toggle (floated if <size>)."""
     before = {w["id"] for w in windows}
     subprocess.run(["umbriel", "msg", "spawn", *cmd], check=False)
@@ -177,7 +192,7 @@ def spawn(cmd, app_id, state, windows, size, center):
             with open(state, "w") as f:
                 f.write(new[0])
             if size:
-                make_floating(new[0], size)
+                fit(new[0], size, force)
             if center:
                 recenter(new[0])
             return
@@ -185,16 +200,19 @@ def spawn(cmd, app_id, state, windows, size, center):
 
 
 def main():
-    args, size, center = sys.argv[1:], None, False
-    usage = "usage: toggle_app.py [--float[=WxH]] [--center] <app-id> <command...> [options]"
+    args, size, force, center = sys.argv[1:], None, False, False
+    usage = ("usage: toggle_app.py [--float[=WxH]] [--force-float[=WxH]] [--center] "
+             "<app-id> <command...> [options]")
 
     def option(a):
         """Apply <a> if it is one of ours; False otherwise."""
-        nonlocal size, center
+        nonlocal size, force, center
+        name, _, val = a.partition("=")
         if a == "--center":
             center = True
-        elif a == "--float" or a.startswith("--float="):
-            size = tuple(map(float, a[8:].split("x"))) if a[8:] else FLOAT
+        elif name in ("--float", "--force-float"):
+            size = tuple(map(float, val.split("x"))) if val else FLOAT
+            force = force or name == "--force-float"
         else:
             return False
         return True
@@ -218,7 +236,7 @@ def main():
         tracked = None
     target = next((w for w in windows if w["id"] == tracked), None)
     if target is None:
-        return spawn(cmd, app_id, state, windows, size, center)
+        return spawn(cmd, app_id, state, windows, size, force, center)
 
     ws = next(w for w in ipc.query("workspaces") if w["focused"])
     cur, scrolling = ws["index"], ws["layout"] == "scrolling"
@@ -233,6 +251,8 @@ def main():
 
     if hiding:
         bar_off(app_id)  # slides away without gaining the scratchpad bar
+        if force:  # goes into the scratchpad floating, at its size, in the middle
+            fit(wid, size, True)
         scratch_slide.hide([wid])  # up off the screen first, if floating
         act("window-move-to-scratchpad")
         pid = os.getpid()
@@ -255,16 +275,23 @@ def main():
             act("window-move-to-workspace-silent", workspace=cur)
             if shown == 0 and pad_shown() != 0:
                 act("scratchpad-toggle")
-            if focus(wid) and scrolling:
+            if force:  # comes back floating at its size, even if it was tiled or resized
+                fit(wid, size, True)
+            elif focus(wid) and scrolling:
                 place_after(wid, anchor)
         finally:
             bar_restore(os.getpid())
     elif target["workspace"] != ws["id"]:
         if focus(wid):
-            bring(wid, cur, anchor, scrolling)
+            bring(wid, cur, anchor, scrolling and not force)
     else:
         focus(wid)
-    if center and not hiding:  # once more where it landed (another output, title bar dropped)
+    if hiding:
+        return
+    if force:  # floated, sized and centered where it landed (already done for the scratchpad)
+        if not pad:
+            fit(wid, size, True)
+    elif center:  # once more where it landed (another output, title bar dropped)
         recenter(wid)
 
 

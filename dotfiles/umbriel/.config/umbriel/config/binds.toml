@@ -50,19 +50,20 @@
 "Mod+Return" = { action = "spawn kitty", repeat = false }
 "Mod+D" = { action = "spawn ~/.config/hypr/scripts/toggle_rofi_launcher.sh", repeat = false }
 # toggle_app.py opens apps in the workspace's layout; add --float[=WxH] after it to float one,
+# --force-float[=WxH] to float, size and center it on every toggle (even if it was tiled),
 # and --center to bring a floating one back to the middle of the screen on every toggle.
-"Mod+I" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py org.gnome.Settings env XDG_CURRENT_DESKTOP=GNOME gnome-control-center", repeat = false }
+"Mod+I" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py org.gnome.Settings env XDG_CURRENT_DESKTOP=GNOME gnome-control-center --force-float", repeat = false }
 "Mod+E" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py org.gnome.Nautilus env XDG_CURRENT_DESKTOP=GNOME nautilus --new-window", repeat = false }
 "Mod+Shift+E" = { action = "spawn env XDG_CURRENT_DESKTOP=GNOME nautilus --new-window", repeat = false }
-"Mod+Alt+E" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py yazi kitty --override confirm_os_window_close=0 --class yazi bash -c yazi", repeat = false }
-"Mod+Grave" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py kitty-dropterm kitty --class kitty-dropterm --title kitty-dropterm --float", repeat = false }
+"Mod+Alt+E" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py yazi kitty --override confirm_os_window_close=0 --class yazi bash -c yazi --force-float", repeat = false }
+"Mod+Grave" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py kitty-dropterm kitty --class kitty-dropterm --title kitty-dropterm --force-float", repeat = false }
 
 # System monitors (open as a normal window; same key again -> scratchpad)
-"Ctrl+Shift+Escape" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py btop kitty --override confirm_os_window_close=0 --class btop -e btop", repeat = false }
-"Ctrl+Shift+F1" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py nvtop kitty --override confirm_os_window_close=0 --class nvtop -e nvtop", repeat = false }
+"Ctrl+Shift+Escape" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py btop kitty --override confirm_os_window_close=0 --class btop -e btop --force-float", repeat = false }
+"Ctrl+Shift+F1" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py nvtop kitty --override confirm_os_window_close=0 --class nvtop -e nvtop --force-float", repeat = false }
 "Ctrl+Shift+F2" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py org.gnome.SystemMonitor gnome-system-monitor", repeat = false }
 "Ctrl+Shift+F3" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py io.missioncenter.MissionCenter missioncenter", repeat = false }
-"Ctrl+Shift+F4" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py htop kitty --override confirm_os_window_close=0 --class htop -e htop", repeat = false }
+"Ctrl+Shift+F4" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py htop kitty --override confirm_os_window_close=0 --class htop -e htop --force-float", repeat = false }
 
 # Rofi applets
 "Mod+Alt+A" = "spawn ~/.config/rofi/applets/scripts/apps.sh"
