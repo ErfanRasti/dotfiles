@@ -46,10 +46,6 @@ let
   # can't have shortcuts, but Nautilus scripts can (via scripts-accels); these also show up
   # under Scripts in the right-click menu. Read once at startup: restart the nautilus service.
   folderScripts = {
-    "Open in Kitty" = {
-      key = "<Ctrl><Alt>t";
-      command = ''kitty --directory "$dir"'';
-    };
     "Open in Ghostty" = {
       key = "<Ctrl><Alt>g";
       command = ''ghostty --working-directory="$dir"'';
@@ -64,6 +60,17 @@ let
     };
   };
 
+  # Nautilus 51 binds a script's key but doesn't show it in the Scripts menu, so the
+  # key goes in the name: "Open in Ghostty (Ctrl+Alt+G)".
+  scripts = lib.mapAttrs' (
+    name: script:
+    let
+      m = builtins.match "(.*>)?(.*)" script.key;
+      mods = lib.replaceStrings [ "<" ">" ] [ "" "+" ] (toString (builtins.head m));
+    in
+    lib.nameValuePair "${name} (${mods}${lib.toUpper (lib.last m)})" script
+  ) folderScripts;
+
   # Nautilus passes the folder as a URI; anything not on disk (trash://, network) gets ~.
   folderScript = command: ''
     #!${pkgs.runtimeShell}
@@ -74,14 +81,67 @@ let
     exec ${command}
   '';
 
+  # "Open in Console" (Ctrl+.) asks org.gnome.Console over D-Bus to open the folder. This
+  # copy of the Nautilus binary asks org.kitty.Console (same length) instead, which
+  # kittyConsole serves, and its menus say "Open in Kitty". Only the binary and its
+  # wrapper are copied, so the library and extensions are still loaded once. The
+  # derivation keeps Nautilus' name, so its store path is just as long and the wrapper
+  # can have the binary's path swapped in place.
+  nautilusBin = pkgs.runCommand pkgs.nautilus.name { nativeBuildInputs = [ pkgs.glib.dev ]; } ''
+    n=${pkgs.nautilus}/bin
+    mkdir -p $out/bin $out/menu
+    sed 's|org\.gnome\.Console|org.kitty.Console|; s|/org/gnome/Console|/org/kitty/Console|' \
+      $n/.nautilus-wrapped > $out/bin/.nautilus-wrapped
+    sed "s|$n/.nautilus-wrapped|$out/bin/.nautilus-wrapped|" $n/nautilus > $out/bin/nautilus
+    chmod +x $out/bin/{nautilus,.nautilus-wrapped}
+    grep -qF /org/kitty/Console $out/bin/.nautilus-wrapped
+    grep -qF $out/bin/.nautilus-wrapped $out/bin/nautilus
+
+    for menu in nautilus-files-view-context-menus nautilus-pathbar-context-menu; do
+      gresource extract $n/.nautilus-wrapped /org/gnome/nautilus/menu/$menu.ui \
+        | sed 's|Open in Consol_e|Open in _Kitty|' > $out/menu/$menu.ui
+      grep -qF 'Open in _Kitty' $out/menu/$menu.ui
+    done
+  '';
+
+  # Opens each folder Nautilus sends to org.kitty.Console in kitty, then exits.
+  kittyConsole = pkgs.writers.writePython3 "kitty-console" {
+    libraries = [ pkgs.python3Packages.pygobject3 ];
+  } ''
+    import os
+    import subprocess
+
+    import gi
+
+    gi.require_version("Gio", "2.0")
+    from gi.repository import Gio  # noqa: E402
+
+
+    def on_open(app, files, n_files, hint):
+        for f in files:
+            path = f.get_path() or os.path.expanduser("~")
+            subprocess.Popen(["kitty", "--directory", path])
+
+
+    app = Gio.Application(application_id="org.kitty.Console",
+                          flags=Gio.ApplicationFlags.HANDLES_OPEN
+                          | Gio.ApplicationFlags.IS_SERVICE)
+    app.connect("open", on_open)
+    app.run()
+  '';
+
   # Wrap the binary-cached Nautilus instead of rebuilding it. Its D-Bus services are
   # rewritten too, so apps that open folders through D-Bus get this Nautilus as well.
   nautilusWrapped = pkgs.symlinkJoin {
     name = "nautilus-with-extensions-${pkgs.nautilus.version}";
-    paths = [ pkgs.nautilus ];
+    paths = [
+      nautilusBin
+      pkgs.nautilus
+    ];
     nativeBuildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
       wrapProgram $out/bin/nautilus \
+        --set G_RESOURCE_OVERLAYS /org/gnome/nautilus/menu=${nautilusBin}/menu \
         --set NAUTILUS_4_EXTENSION_DIR ${extensions}/lib/nautilus/extensions-4 \
         --prefix XDG_DATA_DIRS : ${pythonExtensions}/share \
         --prefix GST_PLUGIN_SYSTEM_PATH_1_0 : ${lib.makeSearchPath "lib/gstreamer-1.0" gstPlugins}
@@ -110,13 +170,32 @@ in
       Description = "Nautilus, kept running in the background";
       PartOf = [ "graphical-session.target" ];
       After = [ "graphical-session.target" ];
+      # graphical-session.target comes up before umbriel exports WAYLAND_DISPLAY, so the
+      # first start fails with "Failed to open display". Each retry reads the new
+      # environment; the limit stops them while a Nautilus window holds the bus name.
+      StartLimitIntervalSec = 90;
+      StartLimitBurst = 30;
     };
     Service = {
       Environment = [ "XDG_CURRENT_DESKTOP=GNOME" ]; # as in the keybinds
       ExecStart = "${nautilusWrapped}/bin/nautilus --gapplication-service";
       KillMode = "process"; # restarting it leaves apps opened from it running
+      Restart = "on-failure";
+      RestartSec = 2;
     };
     Install.WantedBy = [ "graphical-session.target" ];
+  };
+
+  # D-Bus starts it as a user service, so kitty stays when it exits.
+  systemd.user.services.kitty-console = {
+    Unit.Description = "Opens folders from Nautilus' Open in Kitty";
+    Service = {
+      Type = "dbus";
+      BusName = "org.kitty.Console";
+      Environment = [ "GI_TYPELIB_PATH=${pkgs.glib.out}/lib/girepository-1.0" ];
+      ExecStart = kittyConsole;
+      KillMode = "process";
+    };
   };
 
   xdg.dataFile = lib.mapAttrs' (
@@ -125,10 +204,18 @@ in
       executable = true;
       text = folderScript script.command;
     }
-  ) folderScripts;
+  ) scripts
+  // {
+    "dbus-1/services/org.kitty.Console.service".text = ''
+      [D-BUS Service]
+      Name=org.kitty.Console
+      Exec=${kittyConsole}
+      SystemdService=kitty-console.service
+    '';
+  };
 
   xdg.configFile."nautilus/scripts-accels".text = lib.concatLines (
-    lib.mapAttrsToList (name: script: "${script.key} ${name}") folderScripts
+    lib.mapAttrsToList (name: script: "${script.key} ${name}") scripts
   );
 
   # LocalSearch defaults to all of ~ (~1.8M files, CPU at 100 °C); index only
