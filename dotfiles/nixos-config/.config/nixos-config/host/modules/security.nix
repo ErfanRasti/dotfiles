@@ -58,49 +58,54 @@ in
 
   # `oomd`
   # https://search.nixos.org/options?channel=unstable&query=systemd.oomd
-  # systemd.oomd = {
-  #   enable = true;
-  #   enableUserSlices = true; # protects system, manages user processes
-  #   # enableSystemSlice = false;    # default, fine to leave
-  #   # enableRootSlice = false;      # default, fine to leave
-  #   settings.OOM = {
-  #     SwapUsedLimitPercent = 80; # act when 80% swap is used
-  #     MemoryUsedLimitPercent = 80; # act when 80% RAM is used
-  #   };
-  # };
+  # Kills the app that keeps the desktop stalled on memory. It acts on pressure (time
+  # spent waiting for memory), so the 32 GB swapfile can't hold it back the way it did earlyoom.
+  # Check what it watches with: oomctl
+  systemd.oomd.settings.OOM.DefaultMemoryPressureDurationSec = "20s";
+  # Watch the whole user session, as Fedora does. oomd honors ManagedOOMPreference set by
+  # user units only when the watched cgroup belongs to the user: user@.service does,
+  # user.slice (enableUserSlices) doesn't.
+  systemd.services."user@".serviceConfig = {
+    ManagedOOMMemoryPressure = "kill";
+    ManagedOOMMemoryPressureLimit = "50%";
+  };
+  # Never pick the compositor: killing it ends the session.
+  systemd.user.services.umbriel.serviceConfig.ManagedOOMPreference = "omit";
 
   # `earlyoom`
   # https://search.nixos.org/options?channel=unstable&query=services.earlyoom
-  services.earlyoom = {
-    enable = true;
+  # Replaced by systemd-oomd above. It needs free RAM and free swap both below its
+  # thresholds, and with a 32 GB swapfile that came long after the desktop froze.
+  # services.earlyoom = {
+  #   enable = true;
 
-    # Thresholds (in % of free memory/swap)
-    # These are quite aggressive (good for desktops) — adjust based on your RAM amount
-    freeMemThreshold = 20; # Send SIGTERM when free RAM drops below 10%
-    freeSwapThreshold = 20; # ...and free swap also below 10%
+  #   # Thresholds (in % of free memory/swap)
+  #   # These are quite aggressive (good for desktops) — adjust based on your RAM amount
+  #   freeMemThreshold = 20; # Send SIGTERM when free RAM drops below 10%
+  #   freeSwapThreshold = 20; # ...and free swap also below 10%
 
-    # Harder kill thresholds (SIGKILL)
-    freeMemKillThreshold = 10; # Force kill with SIGKILL below 5% free RAM
-    freeSwapKillThreshold = 10; # Force kill with SIGKILL below 5% free swap
+  #   # Harder kill thresholds (SIGKILL)
+  #   freeMemKillThreshold = 10; # Force kill with SIGKILL below 5% free RAM
+  #   freeSwapKillThreshold = 10; # Force kill with SIGKILL below 5% free swap
 
-    # Extra command-line arguments (most important for desktop UX)
-    extraArgs = [
-      # "-g"                          # Kill entire process group (recommended for browsers/Electron)
+  #   # Extra command-line arguments (most important for desktop UX)
+  #   extraArgs = [
+  #     # "-g"                          # Kill entire process group (recommended for browsers/Electron)
 
-      # Protect critical desktop processes (never kill these)
-      "--avoid"
-      "^(X|plasma.*|kwin|kde.*|gnome.*|Hyprland|sway|waybar|dbus|systemd|init|Xorg|ssh|pipewire|pulseaudio|wireplumber)$"
+  #     # Protect critical desktop processes (never kill these)
+  #     "--avoid"
+  #     "^(X|plasma.*|kwin|kde.*|gnome.*|Hyprland|sway|waybar|dbus|systemd|init|Xorg|ssh|pipewire|pulseaudio|wireplumber)$"
 
-      # Prefer killing heavy memory hogs (common culprits)
-      # "--prefer"
-      # "^(electron|firefox|zen|chromium|brave|libreoffice|gimp|inkscape|discord|steam|qemu|virt-manager)$"
-    ];
+  #     # Prefer killing heavy memory hogs (common culprits)
+  #     # "--prefer"
+  #     # "^(electron|firefox|zen|chromium|brave|libreoffice|gimp|inkscape|discord|steam|qemu|virt-manager)$"
+  #   ];
 
-    # Optional but recommended
-    enableNotifications = true; # Show desktop notification when something is killed
-    enableDebugInfo = false; # Set to true only when troubleshooting
-    reportInterval = 3600; # Print memory report to journal every 3600s (0 = disable)
-  };
+  #   # Optional but recommended
+  #   enableNotifications = true; # Show desktop notification when something is killed
+  #   enableDebugInfo = false; # Set to true only when troubleshooting
+  #   reportInterval = 3600; # Print memory report to journal every 3600s (0 = disable)
+  # };
 
   # `apparmor`
   # https://search.nixos.org/options?channel=unstable&query=apparmor
