@@ -29,7 +29,6 @@
     # System management
     pciutils
     usbutils
-    config.hardware.nvidia.package.bin
     home-manager
 
     # Terminal tools
