@@ -2,8 +2,10 @@
 """App toggle, using umbriel's default scratchpad.
 
 Usage: toggle_app.py [options] <app-id> <command...> [options]
-Options: --float[=WxH]  --force-float[=WxH]  --center
+Options: --float[=WxH]  --force-float[=WxH]  --center  --window=ID
 The options go before <app-id> or at the very end (they are then not passed to <command>).
+--window=ID only shows window ID here (never hides it, starts nothing); Nautilus' theme.py
+  extension uses it to bring Nautilus over when another app opens a folder in it.
 --float opens the app floating and centered, WxH of the screen (default 0.65x0.7).
 --force-float does the same on every toggle, not only at launch: the window is floated (even
   if it was tiled or a window rule placed it), sized to WxH and centered before it goes into
@@ -200,16 +202,18 @@ def spawn(cmd, app_id, state, windows, size, force, center):
 
 
 def main():
-    args, size, force, center = sys.argv[1:], None, False, False
+    args, size, force, center, window = sys.argv[1:], None, False, False, None
     usage = ("usage: toggle_app.py [--float[=WxH]] [--force-float[=WxH]] [--center] "
-             "<app-id> <command...> [options]")
+             "[--window=ID] <app-id> <command...> [options]")
 
     def option(a):
         """Apply <a> if it is one of ours; False otherwise."""
-        nonlocal size, force, center
+        nonlocal size, force, center, window
         name, _, val = a.partition("=")
         if a == "--center":
             center = True
+        elif name == "--window" and val:
+            window = val
         elif name in ("--float", "--force-float"):
             size = tuple(map(float, val.split("x"))) if val else FLOAT
             force = force or name == "--force-float"
@@ -229,14 +233,16 @@ def main():
     state = os.path.join(STATE, app_id)
 
     windows = ipc.query("windows")
-    try:
-        with open(state) as f:
-            tracked = f.read()
-    except OSError:
-        tracked = None
+    tracked = window
+    if not tracked:
+        try:
+            with open(state) as f:
+                tracked = f.read()
+        except OSError:
+            pass
     target = next((w for w in windows if w["id"] == tracked), None)
     if target is None:
-        return spawn(cmd, app_id, state, windows, size, force, center)
+        return None if window else spawn(cmd, app_id, state, windows, size, force, center)
 
     ws = next(w for w in ipc.query("workspaces") if w["focused"])
     cur, scrolling = ws["index"], ws["layout"] == "scrolling"
@@ -247,7 +253,7 @@ def main():
     anchor = focused_id()
     if center:  # before any move, so it comes in (or hides) already in place, without a jump
         recenter(wid)
-    hiding = anchor == wid and not pad
+    hiding = anchor == wid and not pad and not window
 
     if hiding:
         bar_off(app_id)  # slides away without gaining the scratchpad bar
