@@ -105,6 +105,12 @@
     # claude
     # No `follows`: it still uses nodePackages, which current nixpkgs removed.
     claude-desktop.url = "github:k3d3/claude-desktop-linux-flake";
+
+    # Seamless Windows app windows via FreeRDP RemoteApp (see home-manager/modules/windows-vm.nix).
+    winapps = {
+      url = "github:winapps-org/winapps";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -115,6 +121,7 @@
       system = "x86_64-linux";
       username = identity.username;
       hostname = identity.hostname;
+      gpu = identity.gpu or "ampere";
       stateVersion = "26.05";
     in
     {
@@ -128,6 +135,7 @@
             system
             username
             hostname
+            gpu
             stateVersion
             ;
         };

@@ -2,4 +2,7 @@
   # Copy this file to identity.nix and fill in your values
   username = "your-username";
   hostname = "your-hostname";
+  # NVIDIA dGPU generation: "ampere" (default; Turing or newer) or "pascal".
+  # pascal boots with the dGPU off; pick the "nvidia" boot entry to use it.
+  gpu = "ampere";
 }
