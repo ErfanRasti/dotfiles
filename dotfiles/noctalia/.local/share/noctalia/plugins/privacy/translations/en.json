@@ -3,6 +3,7 @@
     "screen_color": { "label": "Screen sharing colour" },
     "camera_color": { "label": "Camera colour" },
     "mic_color": { "label": "Microphone colour" },
+    "audio_color": { "label": "System audio recording colour" },
     "location_color": { "label": "Location colour" },
     "gap": { "label": "Space between icons" },
     "hide_inactive": { "label": "Hide when nothing is in use" }
@@ -11,7 +12,8 @@
     "screen": "Screen sharing",
     "camera": "Camera",
     "mic": "Microphone",
+    "audio": "Recording system audio",
     "location": "Location",
-    "idle": "Nothing is using the screen, camera, microphone or location"
+    "idle": "Nothing is using the screen, camera, microphone, system audio or location"
   }
 }
