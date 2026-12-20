@@ -332,7 +332,7 @@ end
 
 -- ── model ───────────────────────────────────────────────────────────────────
 -- item: { key, name, icon, image?, path?, uri?, isDir?, fixed?, kind, open = argv,
---         size, mtime, fileKind, info?, members? (stack), stack? (member of) }
+--         size, mtime, fileKind, info?, members? (stack), stack? (member of), zip? }
 
 local folder = nil
 local folderMtime, thumbsMtime = -1, -1
@@ -388,7 +388,7 @@ local function fileItem(name)
       return item
     end
   end
-  item.icon = L.EXT_ICON[ext] or "text-x-generic"
+  item.icon, item.zip = L.EXT_ICON[ext] or "text-x-generic", ext == "zip"
   if thumbnails then
     item.image = L.cachedThumbnail(path, item.mtime)
     if not item.image and L.IMAGE_EXT[ext] and item.size <= 16 * 1024 * 1024 then
@@ -793,6 +793,17 @@ end
 local function openItem(it)
   if it.kind == "stack" then
     toggleStack(it)
+    return
+  end
+  -- A zip is extracted next to itself, into "name" or the first free "name (N)".
+  if it.zip then
+    local stem, n = it.path:sub(1, -5), 1
+    local dir = stem
+    while noctalia.fileInfo(dir) do
+      n += 1
+      dir = stem .. " (" .. n .. ")"
+    end
+    run({ "unzip", "-q", it.path, "-d", dir })
     return
   end
   if not noctalia.runAsync(it.open) then
