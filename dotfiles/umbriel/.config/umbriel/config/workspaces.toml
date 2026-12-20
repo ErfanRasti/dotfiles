@@ -19,6 +19,10 @@ zoom = 0.5
 background_blur = true
 workspace_wallpaper = true
 shortcut_keys = "1234567890"
+right_button_pan = true      # drag with the right button to move around, like the middle button
+
+[overview.spread]
+workspace_strip = true # live workspace miniatures: click to switch, drop a window card to move it
 
 # Hot corner: pushing the pointer into the top-left corner opens the overview,
 # doing it again closes it.
