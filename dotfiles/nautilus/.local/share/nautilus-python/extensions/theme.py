@@ -7,9 +7,14 @@
   sidebar rows of those folders get the icons' symbolic versions here.
 - Bookmarks: made from ~/.config/gtk-3.0/bookmarks-template on the first run.
 - Resident: held so it keeps running when no window is open (see the nautilus service).
+- umbriel: another app opening a folder here only adds or switches a tab; the window stays
+  on its workspace or in the scratchpad. An open request or tab change while no Nautilus
+  window has focus (so not Ctrl+T or a click) has toggle_app.py bring the window over.
 """
 
+import json
 import os
+import socket
 import subprocess
 
 import gi
@@ -23,8 +28,13 @@ ICONS = os.path.join(GLib.get_user_data_dir(), "icons", ICON_THEME)
 CSS = os.path.join(GLib.get_user_config_dir(), "gtk-4.0", "gtk.css")
 GTK3 = os.path.join(GLib.get_user_config_dir(), "gtk-3.0")
 FOLDER_ICONS = {"Desktop": "user-desktop", "programs": "folder-programs"}  # under $HOME
+UMBRIEL = os.environ.get("UMBRIEL_SOCKET") or os.path.join(
+    GLib.get_user_runtime_dir(), f"umbriel-{os.environ.get('WAYLAND_DISPLAY', 'wayland-0')}.sock")
+TOGGLE_APP = os.path.expanduser("~/.config/umbriel/scripts/toggle_app.py")
 
-Gio.Application.get_default().hold()
+APP = Gio.Application.get_default()
+APP.hold()
+_follow = 0  # pending follow() timer
 
 
 def descendants(widget):
@@ -33,6 +43,37 @@ def descendants(widget):
         yield child
         yield from descendants(child)
         child = child.get_next_sibling()
+
+
+def follow():  # Nautilus opens in its active window; umbriel has its new title by now
+    global _follow
+    _follow = 0
+    try:
+        with socket.socket(socket.AF_UNIX) as s:
+            s.connect(UMBRIEL)
+            s.sendall(b'{"cmd": "windows"}\n')
+            wins = json.loads(s.makefile("rb").readline() or b"{}").get("ok") or []
+    except (OSError, ValueError):
+        return GLib.SOURCE_REMOVE
+    mine = [w for w in wins if w.get("pid") == os.getpid()]
+    window = APP.get_active_window()
+    if window and not any(w.get("active") for w in mine):
+        title = window.get_title()
+        wid = next((w["id"] for w in mine if w.get("title") == title),
+                   mine[0]["id"] if len(mine) == 1 else None)
+        if wid:
+            Gio.Subprocess.new([TOGGLE_APP, f"--window={wid}", "org.gnome.Nautilus", "nautilus"],
+                               Gio.SubprocessFlags.NONE)
+    return GLib.SOURCE_REMOVE
+
+
+def schedule_follow(*_):  # once, 150 ms after an open request or a tab change
+    global _follow
+    if not _follow:
+        _follow = GLib.timeout_add(150, follow)
+
+
+APP.connect("open", schedule_follow)  # xdg-open, gio open, `nautilus PATH`: even if already shown
 
 
 class NautilusTheme(GObject.GObject, Nautilus.MenuProvider):
@@ -57,7 +98,6 @@ class NautilusTheme(GObject.GObject, Nautilus.MenuProvider):
             if folder.query_exists():
                 folder.set_attribute_string("metadata::custom-icon-name", icon, 0)
                 self._sidebar_icons[folder.get_uri()] = Gio.ThemedIcon.new(f"{icon}-symbolic")
-        self._sidebars = set()
         self._watch(Gtk.Window.get_toplevels(), "items-changed",
                     lambda *_: GLib.idle_add(self._scan_windows))  # once their widgets exist
 
@@ -83,16 +123,21 @@ class NautilusTheme(GObject.GObject, Nautilus.MenuProvider):
             self._settings.props.gtk_icon_theme_name = ICON_THEME
         return GLib.SOURCE_REMOVE
 
-    def _scan_windows(self):  # watch each window's sidebar for (re)built rows
+    def _scan_windows(self):  # watch each window's sidebar for (re)built rows, tabs for new ones
         for window in Gtk.Window.get_toplevels():
-            for sidebar in descendants(window):
-                if type(sidebar).__name__ == "NautilusSidebar" and sidebar not in self._sidebars:
-                    self._sidebars.add(sidebar)
-                    for widget in descendants(sidebar):
-                        if isinstance(widget, Gtk.ListBox):
-                            self._watch(widget.observe_children(), "items-changed",
-                                        lambda rows, *_: self._fix_rows(rows))
-                            self._fix_rows(widget.observe_children())
+            for found in descendants(window):
+                kind = type(found).__name__  # unbound types keep their GType name: AdwTabView
+                if kind not in ("NautilusSidebar", "AdwTabView") or hasattr(found, "_hooked"):
+                    continue
+                found._hooked = True  # on the widget, so it goes with it (a set kept closed windows)
+                if kind == "AdwTabView":
+                    found.connect("notify::selected-page", schedule_follow)  # new or existing tab
+                    continue
+                for widget in descendants(found):
+                    if isinstance(widget, Gtk.ListBox):
+                        self._watch(widget.observe_children(), "items-changed",
+                                    lambda rows, *_: self._fix_rows(rows))
+                        self._fix_rows(widget.observe_children())
         return GLib.SOURCE_REMOVE
 
     def _fix_rows(self, rows):
