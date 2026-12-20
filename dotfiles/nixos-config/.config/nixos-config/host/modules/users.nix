@@ -6,6 +6,7 @@
       "networkmanager"
       "audio"
       "video"
+      "libvirtd"
     ];
     # packages = with pkgs; [
     #   tree

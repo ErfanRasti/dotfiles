@@ -12,5 +12,6 @@
     ./mathematica.nix
     ./claude.nix
     ./meet-mic.nix
+    ./windows-vm.nix # win11-bootstrap + WinApps (host side: host/modules/virtualization.nix)
   ];
 }
