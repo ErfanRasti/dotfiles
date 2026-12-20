@@ -448,7 +448,11 @@ in
       ];
       # Whole tree listed once at mount and kept (change polling refreshes it); file
       # reads (Nautilus sniffs and thumbnails it as local) are cached on disk.
-      ExecStart = "${lib.getExe pkgs.rclone} mount \"Google Drive:\" %h/GoogleDrive --dir-cache-time 1000h --vfs-refresh --vfs-cache-mode full --vfs-cache-max-size 10G --vfs-cache-max-age 720h";
+      # Offline, Nautilus froze on this mount: every statfs (free space) asked Drive, and
+      # an uncached read waited out a 1 min connect timeout on each of its 10 tries.
+      # Without About, statfs stays local; a 5 s connect timeout fails the rest fast.
+      # Keep the 10 tries: rclone backs off with them when Drive rate-limits the mount.
+      ExecStart = "${lib.getExe pkgs.rclone} mount \"Google Drive:\" %h/GoogleDrive --dir-cache-time 1000h --vfs-refresh --vfs-cache-mode full --vfs-cache-max-size 10G --vfs-cache-max-age 720h --disable About --contimeout 5s";
       Restart = "on-failure";
       RestartSec = 30;
     };
