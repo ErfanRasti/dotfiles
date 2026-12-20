@@ -214,6 +214,7 @@ in
 
     # Editors
     neovim
+    qsv # nvim opens .xlsx as csv through it
     emacs
     vscode
 
