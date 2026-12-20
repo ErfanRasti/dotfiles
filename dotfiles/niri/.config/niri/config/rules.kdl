@@ -207,6 +207,14 @@ window-rule {
   open-floating true
 }
 
+// WinApps (Windows apps over FreeRDP RemoteApp): the app id is the Windows program
+// (notepad.exe, WINWORD.EXE, "Notepad.exe [UWP]", ...). FreeRDP gives every window a
+// fixed size, which niri opens floating; tile them like any app.
+window-rule {
+  match app-id=r#"(?i)\.exe( \[UWP\])?$"#
+  open-floating false
+}
+
 window-rule {
   match title="Authenticate" app-id="polkit-gnome-authentication-agent-1"
   default-column-width { proportion 0.3; }

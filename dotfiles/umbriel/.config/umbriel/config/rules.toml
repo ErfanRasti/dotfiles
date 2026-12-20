@@ -233,6 +233,14 @@ block_capture = true
 match.app_id = "^virt-manager$"
 allow_shortcuts_inhibit = false
 
+# WinApps (Windows apps over FreeRDP RemoteApp): the app id is the Windows program
+# (notepad.exe, WINWORD.EXE, "Notepad.exe [UWP]", ...). FreeRDP gives every window a
+# fixed size, so umbriel takes them for dialogs and floats them; tile them like any app.
+[[window_rule]]
+match.app_id = "\\.[eE][xX][eE]( \\[UWP\\])?$"
+default_floating = false
+attach_to_parent = false
+
 # ================================================================ Layer rules
 # Only blur where the surface is actually drawn: transparent rounded corners stay clear
 # (otherwise the square blur region shows wallpaper at the corners).
