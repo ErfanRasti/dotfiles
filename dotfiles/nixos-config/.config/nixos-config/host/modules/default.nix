@@ -20,5 +20,6 @@
     ./swap.nix # Swap partition
     ./power.nix # Poewr management
     ./fonts.nix # Font packages
+    ./virtualization.nix # KVM/QEMU and libvirtd for the Windows VM (see home-manager/modules/windows-vm.nix)
   ];
 }
