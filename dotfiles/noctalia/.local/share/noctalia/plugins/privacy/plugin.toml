@@ -1,11 +1,12 @@
 # macOS-style privacy indicators for the bar: a glyph per thing in use, each in its
-# own colour, screen sharing red, camera green, microphone orange, location blue.
+# own colour: screen sharing red, camera green, microphone orange, recording system
+# audio purple, location blue.
 #
 # Noctalia's own "privacy" widget has no location and one colour for everything, so
 # this replaces it (it sits in the same capsule group). The OSD and the
 # shell.privacy.*_filter_regex filters stay noctalia's; this widget honours them.
 #
-#   probe.sh    : one JSON snapshot from PipeWire (mic, camera, screen) and GeoClue
+#   probe.sh    : one JSON snapshot from PipeWire (mic, system audio, camera, screen) and GeoClue
 #                 (location), polled every second, ~70 ms of work
 #   widget.luau : draws the glyphs, hidden while nothing is in use; hover lists apps
 #
@@ -24,7 +25,7 @@ plugin_api = 32 # nowMs (12), argv runAsync (24), getSetting (26), tooltip on ui
 author = "dotfiles"
 license = "GPL-3.0" # same as the rest of the dotfiles (LICENSE at the repo root)
 icon = "shield"
-description = "Mac-style screen, camera, microphone and location indicators, each in its own colour."
+description = "Mac-style screen, camera, microphone, system audio recording and location indicators, each in its own colour."
 tags = ["privacy", "bar"]
 
 [[widget]]
@@ -48,6 +49,12 @@ entry = "widget.luau"
   type = "string"
   label_key = "settings.mic_color.label"
   default = "orange"
+
+  [[widget.setting]]
+  key = "audio_color"
+  type = "string"
+  label_key = "settings.audio_color.label"
+  default = "purple"
 
   [[widget.setting]]
   key = "location_color"
