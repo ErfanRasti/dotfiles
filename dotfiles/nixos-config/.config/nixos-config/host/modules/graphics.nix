@@ -6,11 +6,12 @@
   ...
 }:
 let
-  # `gpu` comes from identity.nix (default "ampere").
-  #   ampere: driver always on; RTD3 (finegrained) powers the dGPU off when idle.
-  #   pascal: no RTD3, so a loaded driver keeps the dGPU awake (~5-10 W). The
-  #           default boot has no NVIDIA driver and the card sits in D3cold;
-  #           the "nvidia" boot entry loads it for CUDA / `nvidia-offload`.
+  # `gpu` comes from identity.nix (default "ampere"). It picks the driver
+  # options below; the boot layout is the same for both.
+  # The default boot has no NVIDIA driver and the card sits in D3cold.
+  # The "nvidia" boot entry loads it for CUDA / `nvidia-offload`.
+  #   ampere: RTD3 (finegrained) powers the dGPU off when idle.
+  #   pascal: no RTD3, so a loaded driver keeps the dGPU awake (~5-10 W).
   pascal = gpu == "pascal";
 
   # First display controller of a PCI vendor, as "PCI:bus:dev:fn".
@@ -102,9 +103,7 @@ in
     }
   ];
 
-  imports = lib.optional (!pascal) nvidia;
-
-  specialisation = lib.mkIf pascal {
+  specialisation = {
     nvidia.configuration = {
       imports = [ nvidia ];
       system.nixos.tags = [ "nvidia" ];
@@ -169,13 +168,12 @@ in
     # It kept failing to wake from D3cold every ~2 s, each try flooding PCIe AER
     # errors that stalled input (the pointer froze mid-move). Drop the function.
     ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x040300", ATTR{remove}="1"
-  ''
-  + lib.optionalString pascal ''
-    # No driver binds the dGPU on the default Pascal boot; runtime-suspend it.
+
+    # No driver binds the dGPU on the default boot; runtime-suspend it.
     ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x030[02]00", TEST=="power/control", ATTR{power/control}="auto"
   '';
 
-  # Pascal default boot: keep nouveau off the dGPU (the udev rule above lets it
+  # Default boot: keep nouveau off the dGPU (the udev rule above lets it
   # drop to D3cold with no driver bound).
-  boot.blacklistedKernelModules = lib.mkIf pascal [ "nouveau" ];
+  boot.blacklistedKernelModules = [ "nouveau" ];
 }
