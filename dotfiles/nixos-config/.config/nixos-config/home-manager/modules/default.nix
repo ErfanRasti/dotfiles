@@ -1,6 +1,7 @@
 {
   imports = [
     ./packages.nix
+    ./google-drive.nix
     ./nautilus
     ./themes.nix
     ./desktop-entries.nix
