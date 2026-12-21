@@ -107,6 +107,10 @@ in
     nvidia.configuration = {
       imports = [ nvidia ];
       system.nixos.tags = [ "nvidia" ];
+      # nh reads this, so `nh os switch` from the nvidia boot stays on it.
+      # Without it nh switches to the base config, which drops nvidia-smi and
+      # nvidia-suspend.service while the driver stays loaded, so suspend fails.
+      environment.etc.specialisation.text = "nvidia";
     };
   };
 
