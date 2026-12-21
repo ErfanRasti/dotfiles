@@ -1315,10 +1315,17 @@ noctalia.runStream("exec stdbuf -oL gdbus monitor --session --dest org.gnome.Nau
 do
   -- hadWindow: the shown workspace held a window at the last check.
   -- deskKeys: the desk holds the keyboard; deskHad: it did as a layer opened.
-  local hadWindow, overview, panel, deskKeys, deskHad = true, false, false, false, false
+  -- grabbing: a grab's switch back to "on_demand" is still pending.
+  local hadWindow, overview, panel, deskKeys, deskHad, grabbing = true, false, false, false, false, false
+  -- A grab cut short by the layer being re-created (outputs changed, as at a lock or
+  -- screen off) never switches back, and an "exclusive" desk keeps the keyboard from
+  -- every window. Start, and recover, as "on_demand".
+  noctalia.layer.configure("desk", { keyboard = "on_demand" })
   local function grab()
+    grabbing = true
     noctalia.layer.configure("desk", { keyboard = "exclusive" })
     noctalia.runAsync({ "sleep", "0.15" }, function()
+      grabbing = false
       noctalia.layer.configure("desk", { keyboard = "on_demand" })
     end)
   end
@@ -1371,6 +1378,9 @@ do
       for _, l in ipairs(ev.data) do
         if l.namespace == "noctalia-plugin:dotfiles/desktop-icons:desk" then
           desk = l.focused == true
+          if l.keyboard_interactivity == "exclusive" and not grabbing then
+            noctalia.layer.configure("desk", { keyboard = "on_demand" }) -- a lost grab, see above
+          end
         elseif l.focused or l.keyboard_interactivity == "exclusive" then -- rofi: exclusive before mapped
           open = true
         end
