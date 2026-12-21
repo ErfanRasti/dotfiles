@@ -35,7 +35,12 @@ in
   # instead: Drive without them, plus their exports from rclone-gdrive-export (read-only;
   # saving over one writes a regular file to Drive next to the Google one).
   systemd.user.services.rclone-gdrive = {
-    Unit.Description = "Mount Google Drive at ~/GoogleDrive with rclone";
+    Unit = {
+      Description = "Mount Google Drive at ~/GoogleDrive with rclone";
+      # Keep retrying (every RestartSec) until the network lets it through, e.g. past a
+      # captive portal at login, instead of giving up after a few quick failures.
+      StartLimitIntervalSec = 0;
+    };
     Service = {
       Type = "notify";
       Environment = [
@@ -48,6 +53,8 @@ in
       ];
       ExecStartPre = [
         "-/run/wrappers/bin/fusermount3 -uz %h/GoogleDrive" # stale mount first: mkdir can't stat it
+        # A failed start leaves the rc socket behind, and rclone won't bind over it.
+        "${pkgs.coreutils}/bin/rm -f %t/rclone-gdrive.sock"
         "${pkgs.coreutils}/bin/mkdir -p %h/GoogleDrive %C/rclone/gdocs"
       ];
       # Whole tree listed once at mount and kept (change polling refreshes it); file
