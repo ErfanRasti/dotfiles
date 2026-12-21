@@ -436,30 +436,6 @@ in
     run ${lib.getExe pkgs.pywalfox-native} update || warnEcho "pywalfox: update failed, skipping"
   '';
 
-  # Google Drive mount as a user service instead of an activation step: it mounts at
-  # every login (not only after a switch), retries while offline, and unmounts on logout.
-  systemd.user.services.rclone-gdrive = {
-    Unit.Description = "Mount Google Drive at ~/GoogleDrive with rclone";
-    Service = {
-      Type = "notify";
-      Environment = [ "PATH=/run/wrappers/bin" ]; # setuid fusermount3
-      ExecStartPre = [
-        "-/run/wrappers/bin/fusermount3 -uz %h/GoogleDrive" # stale mount first: mkdir can't stat it
-        "${pkgs.coreutils}/bin/mkdir -p %h/GoogleDrive"
-      ];
-      # Whole tree listed once at mount and kept (change polling refreshes it); file
-      # reads (Nautilus sniffs and thumbnails it as local) are cached on disk.
-      # Offline, Nautilus froze on this mount: every statfs (free space) asked Drive, and
-      # an uncached read waited out a 1 min connect timeout on each of its 10 tries.
-      # Without About, statfs stays local; a 5 s connect timeout fails the rest fast.
-      # Keep the 10 tries: rclone backs off with them when Drive rate-limits the mount.
-      ExecStart = "${lib.getExe pkgs.rclone} mount \"Google Drive:\" %h/GoogleDrive --dir-cache-time 1000h --vfs-refresh --vfs-cache-mode full --vfs-cache-max-size 10G --vfs-cache-max-age 720h --disable About --contimeout 5s";
-      Restart = "on-failure";
-      RestartSec = 30;
-    };
-    Install.WantedBy = [ "default.target" ];
-  };
-
   # Noctalia keeps the wallpaper panel's "Flatten" toggle in its state file, not in
   # settings.toml, so set it here. Only that key is touched; the rest of the file is
   # runtime state (last screenshot region, annotate colors...) that noctalia owns.
