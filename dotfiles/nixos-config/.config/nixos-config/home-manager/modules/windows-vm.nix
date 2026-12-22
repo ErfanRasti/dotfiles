@@ -27,7 +27,15 @@
 #   - More RAM for a heavy app, live:  virsh setmem RDPWindows 8G --live
 #     Back to normal:                  virsh setmem RDPWindows 4G --live
 #     (add --config to keep it after the VM restarts)
-#   - Shut the VM down: virsh shutdown RDPWindows
+#
+# Stop the VM normally (save your work in Windows apps first). The app launcher has
+# "Windows: Shut down" and "Windows: Hibernate" entries that run the same commands.
+#   virsh resume RDPWindows       only if it's paused; a paused VM ignores shutdown
+#   virsh shutdown RDPWindows     Windows shuts down like from its Start menu
+#   virsh list --all              shows "shut off" once it's done
+#   Or hibernate it instead; this frees its RAM and the next app resumes it quickly:
+#   virsh managedsave RDPWindows
+#   (virsh destroy is the force-off, like pulling the plug; you don't need it.)
 #
 # Start over
 #   virsh destroy RDPWindows
@@ -42,6 +50,30 @@
   ...
 }:
 let
+  # Launcher icons: four Windows-blue panes with a badge, a power symbol (shut down)
+  # or a moon (hibernate).
+  icon =
+    name: color: glyph:
+    pkgs.writeText "windows-vm-${name}.svg" ''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="#0078d4"><rect x="4" y="4" width="25" height="25" rx="3"/><rect x="33" y="4" width="25" height="25" rx="3"/><rect x="4" y="33" width="25" height="25" rx="3"/><rect x="33" y="33" width="25" height="25" rx="3"/></g><circle cx="45" cy="45" r="17" fill="${color}" stroke="#fff" stroke-width="3"/>${glyph}</svg>'';
+  shutdownIcon = icon "shutdown" "#e81123" ''<g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M39.5 40.5a8 8 0 1 0 11 0"/><path d="M45 35.5v9"/></g>'';
+  hibernateIcon = icon "hibernate" "#5b4bd6" ''<path d="M48 35a10 10 0 1 0 6 17a8 8 0 0 1 -6 -17z" fill="#fff"/>'';
+
+  # Stops the VM from the launcher and shows virsh's answer (or its error) as a notification.
+  # A paused VM ignores shutdown, so it is resumed first. --running makes a hibernated
+  # VM come back running rather than paused.
+  stopVm = pkgs.writeShellScript "windows-vm-stop" ''
+    virsh=${pkgs.libvirt}/bin/virsh
+    if [ "$1" = hibernate ]; then
+      msg="$($virsh managedsave --running RDPWindows 2>&1)"
+      icon=${hibernateIcon}
+    else
+      $virsh resume RDPWindows >/dev/null 2>&1
+      msg="$($virsh shutdown RDPWindows 2>&1)"
+      icon=${shutdownIcon}
+    fi
+    ${pkgs.libnotify}/bin/notify-send -i "$icon" Windows "$msg"
+  '';
+
   # Creates a tuned Windows 11 VM with an unattended install, then writes the WinApps config.
   # The Windows password is asked at run time, so it never lands in git or the Nix store.
   win11Bootstrap = pkgs.writeShellApplication {
@@ -337,6 +369,23 @@ in
   xdg.configFile."libvirt/libvirt.conf".text = ''
     uri_default = "qemu:///system"
   '';
+
+  xdg.desktopEntries = {
+    windows-vm-shutdown = {
+      name = "Windows: Shut down";
+      comment = "Shut the Windows VM down normally";
+      exec = "${stopVm} shutdown";
+      icon = "${shutdownIcon}";
+      categories = [ "System" ];
+    };
+    windows-vm-hibernate = {
+      name = "Windows: Hibernate";
+      comment = "Save the Windows VM to disk and free its RAM";
+      exec = "${stopVm} hibernate";
+      icon = "${hibernateIcon}";
+      categories = [ "System" ];
+    };
+  };
 
   home.packages = [
     win11Bootstrap
