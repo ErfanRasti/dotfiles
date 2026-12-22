@@ -40,6 +40,7 @@
 "Mod+Ctrl+Shift+S" = { action = "spawn noctalia msg panel-toggle plugin:screen-toolkit", repeat = false }
 "Mod+Ctrl+Shift+C" = { action = "spawn ~/.config/noctalia/plugins/keep-awake-plus/scripts/system-awake", repeat = false }
 "Alt+F4" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+"Mod+Alt+C" = { action = "spawn noctalia msg color-pick", repeat = false } # pick a screen color, copies #RRGGBB
 
 # Screenshots
 "Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
