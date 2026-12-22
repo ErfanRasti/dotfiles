@@ -225,6 +225,22 @@ in
     v2rayn
     # speedtest
     speedtest-cli
+    # eduroam setup (geteduroam alone fails on this machine):
+    #   1. Run `geteduroam`, pick the university, enter login + password.
+    #      It creates the NM profile "eduroam (from geteduroam)" but the connection fails.
+    #   2. Point that profile at the system CA bundle, then connect:
+    #        nmcli connection modify "eduroam (from geteduroam)" 802-1x.ca-cert /etc/ssl/certs/ca-certificates.crt
+    #        nmcli connection up "eduroam (from geteduroam)"
+    #   3. Check it: nmcli -t -f NAME,DEVICE connection show --active   (eduroam on the Wi-Fi device)
+    #   Re-running geteduroam resets the CA path; repeat step 2 after it.
+    # Why: geteduroam saves the CA in ~/.local/share/geteduroam/ca-cert.pem, but
+    # wpa_supplicant runs with ProtectHome=yes and can't read /home, so it fails before
+    # sending the password ("Failed to load root certificates", "EAP-TTLS: Failed to
+    # initialize SSL"). The university CA (HARICA/GEANT) is already in the system bundle,
+    # and the server name check (altsubject-matches) stays, so this is just as safe.
+    # Debug: journalctl -u wpa_supplicant -n 50 | grep -E 'EAP|cert'
+    # Is a CA in the system bundle? (OK = yes)
+    #   nix shell nixpkgs#openssl -c openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt <cert.pem>
     geteduroam-cli
     geteduroam
     # `sudo $(which openvpn) --config <file>`; NM import plugin is in host networks.nix
