@@ -15,7 +15,9 @@
 }:
 let
   # App IDs to leave out entirely.
-  exclude = [ ];
+  exclude = [
+    "org.gnome.World.PikaBackup" # unused for now
+  ];
 
   nixpkgsNames = {
     "io.bassi.Amberol" = "amberol";
