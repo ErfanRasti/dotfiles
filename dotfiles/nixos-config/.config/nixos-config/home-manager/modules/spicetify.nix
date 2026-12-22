@@ -161,5 +161,6 @@ in
     ".config/spicetify/Extensions/adblock.js".source = "${adblock}/adblock/adblock.js";
     ".config/spicetify/Extensions/coverExpand.js".source = ./spicetify-cover-expand.js;
     ".config/spicetify/Extensions/stripHoverHas.js".source = ./spicetify-strip-hover-has.js;
+    ".config/spicetify/Extensions/hideNowPlaying.js".source = ./spicetify-hide-npv.js;
   };
 }
