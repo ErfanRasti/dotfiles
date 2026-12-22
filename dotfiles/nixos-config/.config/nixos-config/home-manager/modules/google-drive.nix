@@ -3,30 +3,104 @@
 let
   rclone = lib.getExe pkgs.rclone;
 
-  # gdrive-refresh [--docs] [dir]: brings ~/GoogleDrive/<dir> (default: the current
+  # gdrive-pull [--docs] [dir]: brings ~/GoogleDrive/<dir> (default: the current
   # folder) up to date with Drive. It exports the Google Docs/Sheets/Slides (size -1 on
   # Drive) in it and its subfolders as real files into the union's local side, removes
   # exports of deleted ones, and makes the mount re-read the paths that changed.
   # Unchanged docs are not downloaded again. Without --docs it also re-lists the folder
   # itself from Drive, for files the mount's change polling hasn't seen yet (only that
   # folder: re-listing all of them one by one took 3 min).
-  gdriveRefresh = pkgs.writeShellScriptBin "gdrive-refresh" ''
+  # Start of both scripts: -h/--help prints help, $d is the folder (default: the current
+  # one), $r its path in the mount, $rc talks to the mount.
+  inMount = name: help: ''
+    [[ $1 == -h || $1 == --help ]] && { cat <<'EOF'
+    ${help}EOF
+      exit
+    }
     set -o pipefail
-    rclone=${rclone} sed=${pkgs.gnused}/bin/sed sock=$XDG_RUNTIME_DIR/rclone-gdrive.sock
+    rc="${rclone} rc --unix-socket $XDG_RUNTIME_DIR/rclone-gdrive.sock"
     m=$HOME/GoogleDrive
-    [[ $1 == --docs ]] && { docs=1; shift; }
     d=$(realpath -- "''${1:-.}") || exit
-    [[ $d/ == "$m"/* ]] || { echo "gdrive-refresh: $d is not in $m" >&2; exit 1; }
+    [[ $d/ == "$m"/* ]] || { echo "${name}: $d is not in $m" >&2; exit 1; }
     r=''${d#"$m"} r=''${r#/}
-    list=$($rclone lsf -R --files-only --fast-list --format sp --separator $'\t' "Google Drive:$r" | $sed -n 's/^-1\t//p') || exit
-    mapfile -t changed < <(printf '%s\n' "$list" | $rclone sync "Google Drive:$r" "''${XDG_CACHE_HOME:-$HOME/.cache}/rclone/gdocs/$r" --files-from - --delete-excluded -v 2>&1 | $sed -n 's/^.*INFO  *: \(.*\): \(Copied\|Deleted\).*/\1/p')
+  '';
+
+  gdrivePull = pkgs.writeShellScriptBin "gdrive-pull" ''
+    [[ $1 == --docs ]] && { docs=1; shift; }
+    ${inMount "gdrive-pull" ''
+      Usage: gdrive-pull [--docs] [folder]
+
+      Brings a folder of ~/GoogleDrive up to date with Google Drive (the website).
+      folder is the one you are in unless you name one.
+
+      What it does:
+        - Lists the folder again from Drive, so files added or changed on the
+          website show up now instead of at the mount's next check (about once
+          a minute). Only that folder is listed again, not its subfolders.
+        - Downloads the Google Docs, Sheets and Slides in it and its subfolders
+          as .docx, .xlsx and .pptx files, so apps can open them. Only the
+          changed ones are downloaded, and copies of deleted ones are removed.
+
+        --docs     only download the Docs, Sheets and Slides (this already runs
+                   by itself when you open something in ~/GoogleDrive)
+        -h, --help show this help
+
+      Good to know:
+        - It never changes anything on Drive.
+        - The downloaded Docs are read-only copies. Saving over one puts a new,
+          separate file on Drive next to the Google one, so edit the original
+          on the website instead.
+    ''}
+    list=$(${rclone} lsf -R --files-only --fast-list --format sp --separator $'\t' "Google Drive:$r" | ${pkgs.gnused}/bin/sed -n 's/^-1\t//p') || exit
+    mapfile -t changed < <(printf '%s\n' "$list" | ${rclone} sync "Google Drive:$r" "''${XDG_CACHE_HOME:-$HOME/.cache}/rclone/gdocs/$r" --files-from - --delete-excluded -v 2>&1 | ${pkgs.gnused}/bin/sed -n 's/^.*INFO  *: \(.*\): \(Copied\|Deleted\).*/\1/p')
     for i in "''${!changed[@]}"; do changed[i]=file$i=''${r:+$r/}''${changed[i]}; done
-    ((''${#changed[@]})) && $rclone rc --unix-socket "$sock" vfs/forget "''${changed[@]}" >/dev/null
-    [[ $docs ]] || $rclone rc --unix-socket "$sock" vfs/refresh ''${r:+"dir=$r"} >/dev/null # the root takes no dir
+    ((''${#changed[@]})) && $rc vfs/forget "''${changed[@]}" >/dev/null
+    [[ $docs ]] || $rc vfs/refresh ''${r:+"dir=$r"} >/dev/null # the root takes no dir
+  '';
+
+  # gdrive-push [dir]: sends the saves under ~/GoogleDrive/<dir> (default: the current
+  # folder) to Drive now and waits until Drive has them. The mount uploads saves on its
+  # own, but only 5 s after the last write, and after a failed try it waits before the
+  # next one. Stops with an error if an upload fails (the mount keeps retrying it).
+  gdrivePush = pkgs.writeShellScriptBin "gdrive-push" ''
+    ${inMount "gdrive-push" ''
+      Usage: gdrive-push [folder]
+
+      Sends the files you saved in a folder of ~/GoogleDrive (and its subfolders)
+      to Google Drive (the website) now, and waits until Drive has all of them.
+      folder is the one you are in unless you name one.
+
+      You don't need it for files to upload: the mount sends every save by
+      itself about 5 seconds after the last write. Use it when you want to be
+      sure Drive has your files, e.g. before you shut down, go offline or open
+      them on another device.
+
+        -h, --help show this help
+
+      Good to know:
+        - It prints nothing and exits 0 once everything is uploaded.
+        - It never deletes or downloads anything. Deletes, renames and new
+          folders reach Drive right away and don't need it.
+        - If an upload fails (offline, or Drive refused it) it stops with an
+          error. The file is not lost: the mount keeps it and retries, so run
+          gdrive-push again later.
+    ''}
+    # One line per queued file under the folder: id, tries, uploading.
+    while q=$($rc vfs/queue | ${lib.getExe pkgs.jq} -r --arg r "''${r:+$r/}" '.queue[] | select(.name | startswith($r)) | "\(.id) \(.tries) \(.uploading)"') || exit; [[ $q ]]; do
+      while read -r id tries up; do
+        [[ $up == true ]] && continue
+        ((tries)) && { echo "gdrive-push: an upload failed, the mount will retry it" >&2; exit 1; }
+        $rc vfs/queue-set-expiry id="$id" expiry=-1e9 >/dev/null
+      done <<<"$q"
+      sleep 1
+    done
   '';
 in
 {
-  home.packages = [ gdriveRefresh ];
+  home.packages = [
+    gdrivePull
+    gdrivePush
+  ];
 
   # Google Drive mount as a user service instead of an activation step: it mounts at
   # every login (not only after a switch), retries while offline, and unmounts on logout.
@@ -72,7 +146,7 @@ in
   };
 
   # Runs only while ~/GoogleDrive is in use: when anything in it is opened (a folder in
-  # Nautilus, a file in any app), it runs gdrive-refresh --docs on the whole mount,
+  # Nautilus, a file in any app), it runs gdrive-pull --docs on the whole mount,
   # then waits 1 min before it listens again.
   systemd.user.services.rclone-gdrive-export = {
     Unit = {
@@ -82,7 +156,7 @@ in
     };
     Service.ExecStart = "${pkgs.writeShellScript "gdocs-export" ''
       while ${pkgs.inotify-tools}/bin/inotifywait -rqq -e open ~/GoogleDrive; do
-        ${lib.getExe gdriveRefresh} --docs ~/GoogleDrive
+        ${lib.getExe gdrivePull} --docs ~/GoogleDrive
         sleep 60
       done
     ''}";
