@@ -41,10 +41,16 @@ let
   launcher =
     release:
     matlabEnv (id release) (
-      # Use NixOS' libstdc++ instead of MATLAB's older bundled one.
+      # MATLAB starts the MathWorks Service Host on its own, and it stays running
+      # after MATLAB exits: stop it once the last MATLAB is closed.
       pkgs.writeShellScript "${id release}-run" ''
-        exec env LD_PRELOAD=/lib/libstdc++.so LD_LIBRARY_PATH=/usr/lib/xorg/modules/dri/ \
+        # Use NixOS' libstdc++ instead of MATLAB's older bundled one.
+        env LD_PRELOAD=/lib/libstdc++.so LD_LIBRARY_PATH=/usr/lib/xorg/modules/dri/ \
           "${config.home.homeDirectory}/matlab/${lib.toLower release}/bin/matlab" "$@"
+        rc=$?
+        ${pkgs.procps}/bin/pgrep -u "$USER" -x MATLAB >/dev/null \
+          || ${pkgs.procps}/bin/pkill -u "$USER" -f MathWorksServiceHost
+        exit $rc
       ''
     );
 in
@@ -59,6 +65,12 @@ in
       echo "matlab: no release installed in ~/matlab" >&2; exit 1
     '')
   ];
+
+  # MATLAB writes ~/.config/autostart/mathworks-service-host.desktop on every
+  # start, so the Service Host would run from login. Mask the unit systemd
+  # makes from that file; MATLAB still starts the Service Host when it opens.
+  xdg.configFile."systemd/user/app-mathworks\\x2dservice\\x2dhost@autostart.service".source =
+    config.lib.file.mkOutOfStoreSymlink "/dev/null";
 
   xdg.desktopEntries = lib.listToAttrs (
     map (
