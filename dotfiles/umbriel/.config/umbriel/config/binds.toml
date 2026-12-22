@@ -131,9 +131,8 @@
 
 # Recent windows: noctalia's MRU window switcher; hold Alt, tap Tab.
 "Alt+Tab" = { action = "spawn noctalia msg window-switcher hold", repeat = false }
-# Alt+Shift+Tab also opens the switcher (like Alt+Tab). Because umbriel consumes bound keys,
-# it can't step backwards inside the open switcher; use Left/Right arrows there for that.
-"Alt+Shift+Tab" = { action = "spawn noctalia msg window-switcher hold", repeat = false }
+# Alt+Shift+Tab opens the switcher stepping backwards.
+"Alt+Shift+Tab" = { action = "spawn noctalia msg window-switcher hold reverse", repeat = false }
 "Alt+Grave" = "window-focus-last"                                                        # straight back to the previous window
 "Alt+Shift+Grave" = "window-focus-previous"                                              # previous window in layout order
 
@@ -259,6 +258,13 @@
 "Mod+WheelUp" = { action = "workspace-previous", cooldown_ms = 150 }
 "Mod+Ctrl+WheelDown" = { action = "column-move-to-workspace-next", cooldown_ms = 150 }
 "Mod+Ctrl+WheelUp" = { action = "column-move-to-workspace-previous", cooldown_ms = 150 }
+
+# Zoom the screen around the pointer (like Hyprland's cursor:zoom_factor).
+"Mod+Alt+WheelUp" = "zoom-in"
+"Mod+Alt+WheelDown" = "zoom-out"
+"Mod+Alt+Equal" = "zoom-in"
+"Mod+Alt+Minus" = "zoom-out"
+"Mod+Alt+0" = "zoom-reset"
 
 "Mod+Shift+WheelDown" = "window-focus-right"
 "Mod+Shift+WheelUp" = "window-focus-left"
