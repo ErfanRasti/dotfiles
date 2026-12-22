@@ -10,6 +10,7 @@ enabled = true
 
 [bar.default]
 background_opacity = 0.5
+auto_hide_reserve_space = true # only acts while auto_hide is on
 # position = "bottom"
 capsule = true
 capsule_opacity = 0.6
@@ -233,6 +234,8 @@ shadow = false
 [dock]
 auto_hide = false
 smart_auto_hide = false
+icon_shadow = true
+icon_saturation = 0.85 # 1.0 = full color, 0.0 = grayscale
 background_opacity = 0.6
 cross_axis_padding = 2
 enabled = true
@@ -568,6 +571,7 @@ input_radius = 10.0
 layout = "regular"
 show_caps_lock = true
 show_media = true
+show_media_controls = true
 show_keyboard_layout = true
 show_login_button = true
 show_unlock_hint = true
@@ -629,6 +633,7 @@ show_week_numbers = false
 
 [lockscreen]
 allow_empty_password = true # Enter on an empty field runs a face scan (howdy comes after the password in PAM)
+tint_color = "primary"
 
 [hooks]
 battery_percentage_changed = "~/.config/noctalia/scripts/lock_battery.sh"
@@ -666,6 +671,9 @@ umbriel_overview_type_to_launch_enabled = false
 password_style = "random"
 polkit_agent = true
 screen_time_enabled = true
+# Dock, taskbar and window switcher prefer the icon a window sets (umbriel passes it
+# on) over the desktop entry's Icon=.
+app_icon_source = "window"
 
 [shell.window_switcher]
 mru = true
@@ -688,12 +696,8 @@ directory = "~/Pictures/Screenshots"
 annotate = false
 remember_last_region = true
 show_cursor = true
-# Noctalia's "Screenshot saved" toast has no buttons, so the script saves the
-# file instead and shows a toast with Open / Show in Folder buttons.
-save_to_file = false
+save_to_file = true
 copy_to_clipboard = true
-pipe_to_command = true
-pipe_command = "~/.config/noctalia/scripts/screenshot_notify.sh"
 
 
 [[shell.session.actions]]
@@ -744,7 +748,7 @@ variant = "destructive"
 # component's background opacity, so the lockscreen cards (opacity 0.6) get a
 # lighter shadow than the clock, which has no background.
 [shell.shadow]
-alpha = 0.8
+alpha = 0.5 # also sets the dock's icon_shadow strength (no dock-only key)
 
 [theme]
 builtin = "Noctalia"
@@ -771,14 +775,23 @@ max_length = 120
 min_length = 0
 title_scroll = "on_hover"
 
+# peek: show only the glyph and reveal the value on hover.
 [widget.battery]
 display_mode = "graphic"
+peek = true
+
+# show_label + peek: icon only, the connected device shows on hover.
+[widget.bluetooth]
+show_label = true
+peek = true
 
 [widget.clock]
 format = "%H:%M:%S | %a, %b %d"
 
 [widget.input_volume]
 show_label = true
+hide_label_when_muted = true
+peek = true
 
 [shell.keyboard_layout.custom_labels]
 "Persian (Windows)" = "PER"
@@ -788,13 +801,19 @@ hide_when_off = true
 
 [widget.media]
 hide_when_no_media = true
-title_scroll = "on_hover"
+title_scroll = "while_playing"
+circular_album_art = true
+peek = true
 
+# show_label + peek: icon only, the Wi-Fi name (SSID) shows on hover.
 [widget.network]
-show_label = false
+show_label = true
+peek = true
 
 [widget.output_volume]
 show_label = true
+hide_label_when_muted = true
+peek = true
 
 # Mac-style privacy indicators (the dotfiles/privacy plugin): screen red, camera
 # green, mic orange, location blue, from the theme. Noctalia's built-in "privacy"
@@ -807,6 +826,7 @@ hide_inactive = true
 [widget.spacer_2]
 length = 10
 type = "spacer"
+expand = true # stretch to share the lane's free space (trial)
 
 [widget.spacer_4]
 length = 5
@@ -819,6 +839,10 @@ type = "spacer"
 [widget.tray]
 drawer = true
 match_adjacent_spacing = true
+peek = true
+
+[widget.weather]
+peek = true
 
 [widget.workspaces]
 capsule = true
