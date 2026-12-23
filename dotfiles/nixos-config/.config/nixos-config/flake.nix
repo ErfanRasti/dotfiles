@@ -99,9 +99,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # No `follows`: on the main nixpkgs its dwarfs dependency fails its tests.
-    app-manager.url = "github:kem-a/AppManager";
-
     # claude
     # No `follows`: it still uses nodePackages, which current nixpkgs removed.
     claude-desktop.url = "github:k3d3/claude-desktop-linux-flake";

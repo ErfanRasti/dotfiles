@@ -338,7 +338,6 @@ in
     flatpak # use it with flatpak --user ...
     gnome-software
     # inputs.nix-software-center.packages.${stdenv.hostPlatform.system}.nix-software-center
-    inputs.app-manager.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     # Container managers
     docker
