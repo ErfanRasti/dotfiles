@@ -1,4 +1,37 @@
 # Google Drive mounted at ~/GoogleDrive with rclone.
+# The "Google Drive" remote, with its own client_id and client_secret (rclone's shared
+# one is heavily rate limited from April 2027), lives in ~/.config/rclone/rclone.conf
+# and not here: it is secret, and Nix files end up public and in the world-readable store.
+#
+# Setting up your own client ID (once; rclone docs:
+# https://rclone.org/drive/#making-your-own-client-id):
+#  1. At https://console.cloud.google.com create a project, then under APIs & Services ->
+#     Library enable "Google Drive API".
+#  2. Google Auth Platform -> Branding: app name, user support email and developer
+#     contact email. Leave the logo empty (a logo needs Google's review). Fill in an
+#     application home page and a privacy policy link: Publish stays greyed out without
+#     them. A short page of your own that says the app is for personal use and collects
+#     no data is enough; it can have any name and needs no link from the rest of a site.
+#  3. Data access -> Add or remove scopes -> Manually add scopes:
+#     https://www.googleapis.com/auth/drive (a name to paste, not a page to open).
+#  4. Audience: User type External (the only choice for a personal Gmail account).
+#     Click Publish app -> Confirm, so the status reads "In production". In Testing only
+#     the listed test users can sign in and every sign-in expires after 7 days.
+#     "Available to any user with a Google Account" is harmless: signing in needs your
+#     client ID and secret, and only reaches the Drive of whoever signs in.
+#  5. Clients -> Create client -> Desktop app, and copy its client ID and secret.
+#  6. On each computer (the same ID and secret work on all of them):
+#       systemctl --user stop rclone-gdrive   # the mount would overwrite the new token
+#       rclone config
+#     Pick e (edit "Google Drive"; n with storage "drive" the first time), paste the ID
+#     and secret at the prompts (this keeps them out of shell history), press Enter for
+#     the rest, then: advanced config n, refresh token y, web browser y. Google shows
+#     "Google hasn't verified this app": Advanced -> Go to ... (unsafe) -> Continue, as
+#     it is your own app. Then Shared Drive n, keep y, q, and:
+#       systemctl --user start rclone-gdrive
+#  7. Check: rclone lsd "Google Drive:" no longer prints the shared client_id NOTICE.
+# If the mount later fails to start (access removed, secret reset), sign in again with
+# rclone config reconnect "Google Drive": and systemctl --user restart rclone-gdrive.
 { pkgs, lib, ... }:
 let
   rclone = lib.getExe pkgs.rclone;
@@ -9,7 +42,8 @@ let
   # exports of deleted ones, and makes the mount re-read the paths that changed.
   # Unchanged docs are not downloaded again. Without --docs it also re-lists the folder
   # itself from Drive, for files the mount's change polling hasn't seen yet (only that
-  # folder: re-listing all of them one by one took 3 min).
+  # folder: re-listing all of them one by one took 3 min). --docs skips the subfolders,
+  # so opening a folder costs one small Drive listing instead of the whole Drive.
   # Start of both scripts: -h/--help prints help, $d is the folder (default: the current
   # one), $r its path in the mount, $rc talks to the mount.
   inMount = name: help: ''
@@ -41,8 +75,9 @@ let
           as .docx, .xlsx and .pptx files, so apps can open them. Only the
           changed ones are downloaded, and copies of deleted ones are removed.
 
-        --docs     only download the Docs, Sheets and Slides (this already runs
-                   by itself when you open something in ~/GoogleDrive)
+        --docs     only download the Docs, Sheets and Slides of the folder
+                   itself, not its subfolders (this already runs by itself when
+                   you open a folder or a file in ~/GoogleDrive)
         -h, --help show this help
 
       Good to know:
@@ -51,8 +86,16 @@ let
           separate file on Drive next to the Google one, so edit the original
           on the website instead.
     ''}
-    list=$(${rclone} lsf -R --files-only --fast-list --format sp --separator $'\t' "Google Drive:$r" | ${pkgs.gnused}/bin/sed -n 's/^-1\t//p') || exit
-    mapfile -t changed < <(printf '%s\n' "$list" | ${rclone} sync "Google Drive:$r" "''${XDG_CACHE_HOME:-$HOME/.cache}/rclone/gdocs/$r" --files-from - --delete-excluded -v 2>&1 | ${pkgs.gnused}/bin/sed -n 's/^.*INFO  *: \(.*\): \(Copied\|Deleted\).*/\1/p')
+    c=''${XDG_CACHE_HOME:-$HOME/.cache}/rclone/gdocs/$r
+    # With --docs, sync --delete-excluded would also delete the exports in the
+    # subfolders it doesn't list, so it copies and drops this folder's stale ones below.
+    if [[ $docs ]]; then depth=(--max-depth 1) up=copy; else depth=() up=(sync --delete-excluded); fi
+    list=$(${rclone} lsf -R "''${depth[@]}" --files-only --fast-list --format sp --separator $'\t' "Google Drive:$r" | ${pkgs.gnused}/bin/sed -n 's/^-1\t//p') || exit
+    mapfile -t changed < <(printf '%s\n' "$list" | ${rclone} "''${up[@]}" "Google Drive:$r" "$c" --files-from - -v 2>&1 | ${pkgs.gnused}/bin/sed -n 's/^.*INFO  *: \(.*\): \(Copied\|Deleted\).*/\1/p')
+    if [[ $docs && -d $c ]]; then
+      mapfile -t stale < <(${pkgs.findutils}/bin/find "$c" -maxdepth 1 -type f -printf '%P\n' | ${pkgs.gnugrep}/bin/grep -vxF -f <(printf '%s\n' "$list"))
+      ((''${#stale[@]})) && rm -- "''${stale[@]/#/$c/}" && changed+=("''${stale[@]}")
+    fi
     for i in "''${!changed[@]}"; do changed[i]=file$i=''${r:+$r/}''${changed[i]}; done
     ((''${#changed[@]})) && $rc vfs/forget "''${changed[@]}" >/dev/null
     [[ $docs ]] || $rc vfs/refresh ''${r:+"dir=$r"} >/dev/null # the root takes no dir
@@ -131,23 +174,26 @@ in
         "${pkgs.coreutils}/bin/rm -f %t/rclone-gdrive.sock"
         "${pkgs.coreutils}/bin/mkdir -p %h/GoogleDrive %C/rclone/gdocs"
       ];
-      # Whole tree listed once at mount and kept (change polling refreshes it); file
-      # reads (Nautilus sniffs and thumbnails it as local) are cached on disk.
+      # A folder is listed from Drive only when it is first opened, then kept (change
+      # polling refreshes it); file reads (Nautilus sniffs and thumbnails it as local)
+      # are cached on disk.
       # Offline, Nautilus froze on this mount: every statfs (free space) asked Drive, and
       # an uncached read waited out a 1 min connect timeout on each of its 10 tries.
       # Without About, statfs stays local; a 5 s connect timeout fails the rest fast.
       # Keep the 10 tries: rclone backs off with them when Drive rate-limits the mount.
       # The rc socket (in the private runtime dir) lets the export drop stale entries.
-      ExecStart = "${rclone} mount gdrive: %h/GoogleDrive --dir-cache-time 1000h --vfs-refresh --vfs-cache-mode full --vfs-cache-max-size 10G --vfs-cache-max-age 720h --disable About --contimeout 5s --drive-skip-gdocs --rc --rc-addr unix://%t/rclone-gdrive.sock --rc-no-auth";
+      ExecStart = "${rclone} mount gdrive: %h/GoogleDrive --dir-cache-time 1000h --vfs-cache-mode full --vfs-cache-max-size 10G --vfs-cache-max-age 720h --disable About --contimeout 5s --drive-skip-gdocs --rc --rc-addr unix://%t/rclone-gdrive.sock --rc-no-auth";
       Restart = "on-failure";
       RestartSec = 30;
     };
     Install.WantedBy = [ "default.target" ];
   };
 
-  # Runs only while ~/GoogleDrive is in use: when anything in it is opened (a folder in
-  # Nautilus, a file in any app), it runs gdrive-pull --docs on the whole mount,
-  # then waits 1 min before it listens again.
+  # Runs only while ~/GoogleDrive is in use: when a folder in it is opened (in Nautilus,
+  # or a file of it in any app), it runs gdrive-pull --docs on that folder only, in the
+  # background and at most once a minute per folder. It watches only ~/GoogleDrive and
+  # the folders opened since it started: inotifywait -r would walk the whole tree and
+  # make the mount list every folder from Drive.
   systemd.user.services.rclone-gdrive-export = {
     Unit = {
       Description = "Export Google Docs for ~/GoogleDrive when it is opened";
@@ -155,9 +201,17 @@ in
       After = [ "rclone-gdrive.service" ];
     };
     Service.ExecStart = "${pkgs.writeShellScript "gdocs-export" ''
-      while ${pkgs.inotify-tools}/bin/inotifywait -rqq -e open ~/GoogleDrive; do
-        ${lib.getExe gdrivePull} --docs ~/GoogleDrive
-        sleep 60
+      declare -A seen=([$HOME/GoogleDrive]=0) # watched folder -> time of its last export
+      while :; do
+        for d in "''${!seen[@]}"; do [[ -d $d ]] || unset -v 'seen[$d]'; done # deleted ones
+        # The event and the opened path: a folder, or a file whose folder is exported.
+        e=$(${pkgs.inotify-tools}/bin/inotifywait -q -e open --format '%e %w%f' -- "''${!seen[@]}") || { sleep 5; continue; }
+        p=''${e#* } p=''${p%/}
+        [[ ''${e%% *} == *ISDIR* ]] && d=$p || d=''${p%/*}
+        t=''${seen[$d]:-0}
+        ((EPOCHSECONDS - t < 60)) && continue
+        seen[$d]=$EPOCHSECONDS
+        ${lib.getExe gdrivePull} --docs "$d" & # keeps listening while Drive answers
       done
     ''}";
     Install.WantedBy = [ "rclone-gdrive.service" ];
