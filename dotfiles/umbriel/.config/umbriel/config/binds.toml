@@ -254,20 +254,18 @@
 "Mod+Shift+Tab" = "spawn ~/.config/umbriel/scripts/scratchpad_cycle.sh prev"                                      # previous window: open scratchpad, else stacking workspace
 
 # ============================================================== Mouse wheel
-"Mod+WheelDown" = { action = "workspace-next", cooldown_ms = 150 }
-"Mod+WheelUp" = { action = "workspace-previous", cooldown_ms = 150 }
+"Mod+WheelDown" = { action = "window-focus-or-workspace-down", cooldown_ms = 150 } # window below, else next workspace
+"Mod+WheelUp" = { action = "window-focus-or-workspace-up", cooldown_ms = 150 }     # window above, else previous workspace
 "Mod+Ctrl+WheelDown" = { action = "column-move-to-workspace-next", cooldown_ms = 150 }
 "Mod+Ctrl+WheelUp" = { action = "column-move-to-workspace-previous", cooldown_ms = 150 }
 
 # Zoom the screen around the pointer (like Hyprland's cursor:zoom_factor).
-"Mod+Alt+WheelUp" = "zoom-in"
-"Mod+Alt+WheelDown" = "zoom-out"
+"Mod+Shift+WheelUp" = "zoom-out" # flipped for natural_scroll
+"Mod+Shift+WheelDown" = "zoom-in"
 "Mod+Alt+Equal" = "zoom-in"
 "Mod+Alt+Minus" = "zoom-out"
 "Mod+Alt+0" = "zoom-reset"
 
-"Mod+Shift+WheelDown" = "window-focus-right"
-"Mod+Shift+WheelUp" = "window-focus-left"
 "Mod+Ctrl+Shift+WheelDown" = "column-move-right"
 "Mod+Ctrl+Shift+WheelUp" = "column-move-left"
 
@@ -275,6 +273,17 @@
 "Mod+WheelLeft" = "window-focus-left"
 "Mod+Ctrl+WheelRight" = "column-move-right"
 "Mod+Ctrl+WheelLeft" = "column-move-left"
+
+# ============================================================== Trackpad pad
+# Hold Mod+Alt and two-finger scroll: up/down = volume, right/left = brightness.
+# Tap = play/pause, two-finger tap = mute (input.toml: tap = true).
+# Wheel directions are flipped for natural_scroll.
+"Mod+Alt+WheelUp" = { action = "spawn noctalia msg volume-down 2", cooldown_ms = 40 }
+"Mod+Alt+WheelDown" = { action = "spawn noctalia msg volume-up 2", cooldown_ms = 40 }
+"Mod+Alt+WheelRight" = { action = "spawn noctalia msg brightness-down 2", cooldown_ms = 40 }
+"Mod+Alt+WheelLeft" = { action = "spawn noctalia msg brightness-up 2", cooldown_ms = 40 }
+"Mod+Alt+MouseLeft" = { action = "spawn noctalia msg media toggle", repeat = false }
+"Mod+Alt+MouseRight" = { action = "spawn noctalia msg volume-mute", repeat = false }
 
 # ============================================================== Global shortcuts
 # App shortcut ID -> key. No action here: umbriel sends the app Activated/Deactivated
