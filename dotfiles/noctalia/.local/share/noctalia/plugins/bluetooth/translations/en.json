@@ -1,0 +1,13 @@
+{
+  "settings": {
+    "show_case": { "label": "Show the AirPods' case" },
+    "low_level": { "label": "Low battery (%)" }
+  },
+  "ui": {
+    "left": "Left",
+    "right": "Right",
+    "case": "Case",
+    "connected": "Connected",
+    "charging": "(charging)"
+  }
+}

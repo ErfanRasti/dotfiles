@@ -1,0 +1,54 @@
+# Bluetooth icon for the bar. When a device connects, its name and then its battery slide
+# out for a few seconds, and on hover the battery of every connected device; AirPods also
+# show their case. Replaces noctalia's own "bluetooth" widget, as a widget can't see the pointer
+# over another one.
+#
+#   watch.py     : prints the connected devices and their battery on every change
+#   bluez.py     : what BlueZ knows of them
+#   airpods.py   : the AirPods' battery, over their protocol (BlueZ can't read it)
+#   service.luau : runs watch.py once for all bars
+#   devices.luau : icon, level and tooltip of a device
+#   widget.luau  : the icon and what slides out of it
+#
+# Needs python3 (standard library only), gdbus and busctl. Noctalia's catalog has a
+# harveywuk/airpods too, but it needs a patched LibrePods daemon built from source.
+#
+# Lives in noctalia's built-in "local" plugin source (~/.local/share/noctalia/plugins,
+# stowed from the dotfiles); enabled in settings.toml's [plugins].enabled.
+
+id = "dotfiles/bluetooth"
+name = "Bluetooth"
+version = "1.0.0"
+plugin_api = 32
+author = "dotfiles"
+license = "GPL-3.0" # same as the rest of the dotfiles (LICENSE at the repo root)
+icon = "bluetooth"
+description = "Bluetooth icon that shows the battery of devices as they connect and on hover, AirPods and their case included."
+tags = ["bar", "hardware"]
+dependencies = ["python3", "gdbus", "busctl"]
+
+[[service]]
+id = "service"
+entry = "service.luau"
+
+[[widget]]
+id = "bluetooth"
+entry = "widget.luau"
+
+  [widget.actions]
+  left = "panel-toggle control-center bluetooth"
+  right = "bluetooth-toggle"
+
+  [[widget.setting]]
+  key = "show_case"
+  type = "bool"
+  label_key = "settings.show_case.label"
+  default = true
+
+  [[widget.setting]]
+  key = "low_level"
+  type = "int"
+  label_key = "settings.low_level.label"
+  default = 20
+  min = 0
+  max = 100

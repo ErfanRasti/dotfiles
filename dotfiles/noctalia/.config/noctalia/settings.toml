@@ -660,6 +660,7 @@ enabled = [
   "dotfiles/week-weather",
   "dotfiles/desktop-icons",
   "dotfiles/privacy",
+  "dotfiles/bluetooth",
 ] # ~/.local/share/noctalia/plugins (stowed from this package)
 
 [shell]
@@ -780,10 +781,10 @@ title_scroll = "on_hover"
 display_mode = "graphic"
 peek = true
 
-# show_label + peek: icon only, the connected device shows on hover.
+# The dotfiles/bluetooth plugin in place of the built-in widget: icon only; a device's
+# name, then its battery, slides out when it connects, and every battery on hover.
 [widget.bluetooth]
-show_label = true
-peek = true
+type = "dotfiles/bluetooth:bluetooth"
 
 [widget.clock]
 format = "%H:%M:%S | %a, %b %d"
