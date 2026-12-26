@@ -247,6 +247,8 @@ echo "------------------- dotfiles -------------------"
 git clone --recurse-submodules https://github.com/ErfanRasti/dotfiles.git "$HOME/dotfiles"
 cd "$HOME/dotfiles/dotfiles/" || exit
 
+# Keep ~/.claude a real dir, or stow links all of it (credentials too) into the repo.
+mkdir -p ~/.claude
 # shellcheck disable=SC2035
 stow */
 

@@ -4,3 +4,7 @@ __pycache__/
 
 # graphify knowledge graph output
 graphify-out/
+
+# claude package: track only CLAUDE.md, never the rest of ~/.claude
+dotfiles/claude/.claude/*
+!dotfiles/claude/.claude/CLAUDE.md
