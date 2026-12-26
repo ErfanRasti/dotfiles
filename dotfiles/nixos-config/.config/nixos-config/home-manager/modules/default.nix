@@ -1,6 +1,7 @@
 {
   imports = [
     ./packages.nix
+    ./plexo.nix
     ./google-drive.nix
     ./nautilus
     ./themes.nix
