@@ -33,7 +33,7 @@ fi
 
 # Theme Elements
 prompt="$status"
-mesg="${battery}: ${percentage}%, ${time}, Threshold: ${CURRENT_THRESHOLD}"
+mesg="${battery}: ${percentage}%, ${time}, Threshold: ${CURRENT_THRESHOLD}, Cycles: $(</sys/class/power_supply/BAT0/cycle_count)"
 
 list_col='6'
 list_row='1'
