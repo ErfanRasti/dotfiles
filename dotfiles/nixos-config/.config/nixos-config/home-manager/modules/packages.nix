@@ -193,7 +193,7 @@ in
     inputs.claude-desktop.packages.${stdenv.hostPlatform.system}.claude-desktop
     gemini-cli
     antigravity-cli
-    antigravity # ide
+    antigravity-ide
     antigravity-hub
 
     # Browsers
