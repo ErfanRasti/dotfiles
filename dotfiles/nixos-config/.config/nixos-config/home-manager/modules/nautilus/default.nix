@@ -105,30 +105,33 @@ let
   '';
 
   # Opens each folder Nautilus sends to org.kitty.Console in kitty, then exits.
-  kittyConsole = pkgs.writers.writePython3 "kitty-console" {
-    libraries = [ pkgs.python3Packages.pygobject3 ];
-  } ''
-    import os
-    import subprocess
+  kittyConsole =
+    pkgs.writers.writePython3 "kitty-console"
+      {
+        libraries = [ pkgs.python3Packages.pygobject3 ];
+      }
+      ''
+        import os
+        import subprocess
 
-    import gi
+        import gi
 
-    gi.require_version("Gio", "2.0")
-    from gi.repository import Gio  # noqa: E402
-
-
-    def on_open(app, files, n_files, hint):
-        for f in files:
-            path = f.get_path() or os.path.expanduser("~")
-            subprocess.Popen(["kitty", "--directory", path])
+        gi.require_version("Gio", "2.0")
+        from gi.repository import Gio  # noqa: E402
 
 
-    app = Gio.Application(application_id="org.kitty.Console",
-                          flags=Gio.ApplicationFlags.HANDLES_OPEN
-                          | Gio.ApplicationFlags.IS_SERVICE)
-    app.connect("open", on_open)
-    app.run()
-  '';
+        def on_open(app, files, n_files, hint):
+            for f in files:
+                path = f.get_path() or os.path.expanduser("~")
+                subprocess.Popen(["kitty", "--directory", path])
+
+
+        app = Gio.Application(application_id="org.kitty.Console",
+                              flags=Gio.ApplicationFlags.HANDLES_OPEN
+                              | Gio.ApplicationFlags.IS_SERVICE)
+        app.connect("open", on_open)
+        app.run()
+      '';
 
   # Wrap the binary-cached Nautilus instead of rebuilding it. Its D-Bus services are
   # rewritten too, so apps that open folders through D-Bus get this Nautilus as well.
@@ -198,21 +201,22 @@ in
     };
   };
 
-  xdg.dataFile = lib.mapAttrs' (
-    name: script:
-    lib.nameValuePair "nautilus/scripts/${name}" {
-      executable = true;
-      text = folderScript script.command;
-    }
-  ) scripts
-  // {
-    "dbus-1/services/org.kitty.Console.service".text = ''
-      [D-BUS Service]
-      Name=org.kitty.Console
-      Exec=${kittyConsole}
-      SystemdService=kitty-console.service
-    '';
-  };
+  xdg.dataFile =
+    lib.mapAttrs' (
+      name: script:
+      lib.nameValuePair "nautilus/scripts/${name}" {
+        executable = true;
+        text = folderScript script.command;
+      }
+    ) scripts
+    // {
+      "dbus-1/services/org.kitty.Console.service".text = ''
+        [D-BUS Service]
+        Name=org.kitty.Console
+        Exec=${kittyConsole}
+        SystemdService=kitty-console.service
+      '';
+    };
 
   xdg.configFile."nautilus/scripts-accels".text = lib.concatLines (
     lib.mapAttrsToList (name: script: "${script.key} ${name}") scripts
