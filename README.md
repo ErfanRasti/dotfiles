@@ -108,9 +108,10 @@ home-manager switch --flake path:.#<username>
 
 ### Shells, bars and docks
 
-- `noctalia`: Noctalia shell settings, plugins from its catalog (Arch updates, calendar, audio visualizer, sticky notes, to-do, USB drives, keep-awake, keybind cheatsheet, web search and more), and four local plugins written in Luau:
+- `noctalia`: Noctalia shell settings, plugins from its catalog (Arch updates, calendar, audio visualizer, sticky notes, to-do, USB drives, keep-awake, keybind cheatsheet, web search and more), and five local plugins written in Luau:
   - `bluetooth`: a Bluetooth icon that slides out a device's battery when it connects and on hover, including AirPods and their case (read over their own protocol).
   - `desktop-icons`: Windows-style desktop icons (Home, Trash, pinned apps and `~/Desktop`) with vim keys, drag and drop, rename, copy/cut/paste, trash, search and preview.
+  - `media`: the turning cover of the playing song with little bars bouncing on it; the title slides out on hover.
   - `privacy`: dots that light up when an app uses the screen, camera, microphone or location.
   - `week-weather`: a small forecast for the desktop and lock screen, from Noctalia's weather cache.
 

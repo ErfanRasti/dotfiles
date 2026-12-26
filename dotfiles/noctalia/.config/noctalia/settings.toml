@@ -18,7 +18,7 @@ capsule_padding = 4.0
 capsule_thickness = 0.85
 center = [
   "notifications",
-  # "media",
+  "media",
   "group:g6",
   # "audio_visualizer",
   "power_profile",
@@ -661,6 +661,7 @@ enabled = [
   "dotfiles/desktop-icons",
   "dotfiles/privacy",
   "dotfiles/bluetooth",
+  "dotfiles/media",
 ] # ~/.local/share/noctalia/plugins (stowed from this package)
 
 [shell]
@@ -800,11 +801,13 @@ peek = true
 [widget.lock_keys]
 hide_when_off = true
 
+# The dotfiles/media plugin in place of the built-in widget: the turning cover with little
+# bars bouncing on it while music plays; the title slides out on hover.
 [widget.media]
-hide_when_no_media = true
-title_scroll = "while_playing"
-circular_album_art = true
-peek = true
+type = "dotfiles/media:media"
+show_bars = true # bouncing bars on the cover
+rotate_cover = true # with both off, nothing moves and it costs the least
+frame_ms = 125 # between two frames: lower is smoother, higher uses less CPU
 
 # show_label + peek: icon only, the Wi-Fi name (SSID) shows on hover.
 [widget.network]

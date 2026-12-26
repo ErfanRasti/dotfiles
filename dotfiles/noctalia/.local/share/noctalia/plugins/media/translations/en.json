@@ -1,0 +1,7 @@
+{
+  "settings": {
+    "show_bars": { "label": "Bouncing bars on the cover" },
+    "rotate_cover": { "label": "Turn the cover" },
+    "frame_ms": { "label": "Time between frames (ms)" }
+  }
+}

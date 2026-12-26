@@ -1,0 +1,49 @@
+# The playing song for the bar: its round cover, turning with three little bars on it
+# while music plays, and the title on hover. Replaces noctalia's own "media" widget,
+# which can't draw on the cover. The bars don't follow the sound: plugins can't read it.
+#
+# Lives in noctalia's built-in "local" plugin source (~/.local/share/noctalia/plugins,
+# stowed from the dotfiles); enabled in settings.toml's [plugins].enabled.
+
+id = "dotfiles/media"
+name = "Media"
+version = "1.0.0"
+plugin_api = 52 # mediaPlayer (51), translateX and scaleY (52)
+author = "dotfiles"
+license = "GPL-3.0" # same as the rest of the dotfiles (LICENSE at the repo root)
+icon = "music"
+description = "Turning cover of the playing song with little bouncing bars, and its title on hover."
+tags = ["audio", "bar"]
+
+[[widget]]
+id = "media"
+entry = "widget.luau"
+
+  [widget.actions]
+  left = "panel-toggle control-center media"
+  right = "media toggle"
+  back = "media previous"
+  forward = "media next"
+
+  # With both off, the cover is only redrawn when the song changes.
+  [[widget.setting]]
+  key = "show_bars"
+  type = "bool"
+  label_key = "settings.show_bars.label"
+  default = true
+
+  [[widget.setting]]
+  key = "rotate_cover"
+  type = "bool"
+  label_key = "settings.rotate_cover.label"
+  default = true
+
+  # Between two frames of the animation. Each one redraws the bar: lower is smoother, higher
+  # is cheaper.
+  [[widget.setting]]
+  key = "frame_ms"
+  type = "int"
+  label_key = "settings.frame_ms.label"
+  default = 125
+  min = 16
+  max = 1000
