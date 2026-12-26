@@ -49,7 +49,11 @@
   boot.lanzaboote = {
     enable = true;
     pkiBundle = "/var/lib/sbctl";
+    # Creates the keys if there are none yet.
     autoGenerateKeys.enable = true;
+    # Enrolls the keys on the next reboot, if the firmware is in Setup Mode.
     autoEnrollKeys.enable = true;
+    # Each generation can take over 100 MB, so keep a 1 GB /boot from filling up.
+    configurationLimit = 5;
   };
 }
