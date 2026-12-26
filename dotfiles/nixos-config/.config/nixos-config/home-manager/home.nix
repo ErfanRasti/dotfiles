@@ -1,5 +1,7 @@
 {
+  inputs,
   stateVersion,
+  system,
   username,
   ...
 }:
@@ -15,6 +17,22 @@
   };
 
   nixpkgs.overlays = [
+    # Broken in unstable, so not in the binary cache and compiled locally: take the
+    # prebuilt ones from the stable release. Remove a name once it builds in unstable.
+    (_: _: {
+      inherit (inputs.nixpkgs-stable.legacyPackages.${system})
+        apostrophe
+        eartag
+        fragments
+        gnome-secrets
+        graphify
+        mission-center
+        packet
+        pywalfox-native
+        television
+        ;
+    })
+
     # Discord 1.0.171 dropped the legacy module updater, so the modules nixpkgs stages
     # into ~/.config/discord/<version>/modules are never loaded and startup dies with
     # "Cannot find module 'discord_desktop_core'". Point it at the store modules instead.

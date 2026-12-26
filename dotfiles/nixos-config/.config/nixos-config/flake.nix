@@ -6,6 +6,10 @@
     # List your channels using: nix-channel --list
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    # Stable release, for packages that are broken in unstable (list in
+    # home-manager/home.nix). `nix flake update` keeps it current.
+    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.11";
+
     home-manager = {
       url = "github:nix-community/home-manager";
 
@@ -46,7 +50,7 @@
     };
 
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/v1.1.0";
+      url = "github:nix-community/lanzaboote/v1.2.0";
 
       # Optional but recommended to limit the size of your system closure.
       inputs.nixpkgs.follows = "nixpkgs";
@@ -90,6 +94,20 @@
     };
     nautilus-share = {
       url = "git+https://gitlab.gnome.org/coreyberla/nautilus-share.git";
+      flake = false;
+    };
+
+    # Prebuilt hyprglass.so from the newest release (see host/modules/hyprglass.nix);
+    # `nix flake update` (or `nix flake update hyprglass`) moves it to the next release.
+    hyprglass = {
+      url = "file+https://github.com/hyprnux/hyprglass/releases/latest/download/hyprglass.so";
+      flake = false;
+    };
+
+    # Release manifest (version and hashes) for home-manager/modules/plexo.nix;
+    # `nix flake update plexo` moves Plexo to the newest release.
+    plexo = {
+      url = "file+https://github.com/anmolkapil/plexo/releases/latest/download/latest-linux.yml";
       flake = false;
     };
 
