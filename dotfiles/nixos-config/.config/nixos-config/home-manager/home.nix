@@ -22,6 +22,7 @@
     (_: _: {
       inherit (inputs.nixpkgs-stable.legacyPackages.${system})
         apostrophe
+        codegraph # unstable's runs on Node.js 26, which it refuses to start on
         eartag
         fragments
         gnome-secrets
