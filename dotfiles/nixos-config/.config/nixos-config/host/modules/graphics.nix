@@ -29,6 +29,9 @@ let
       # Load nvidia driver for Xorg and Wayland
       services.xserver.videoDrivers = [ "nvidia" ];
 
+      # legacy_580 doesn't build on Linux 7.4 yet. Drop once nixpkgs patches it.
+      boot.kernelPackages = lib.mkIf pascal (lib.mkForce pkgs.linuxPackages_7_3);
+
       environment.systemPackages = [ config.hardware.nvidia.package.bin ];
 
       # Nvidia Graphics
