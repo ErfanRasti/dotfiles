@@ -2,9 +2,11 @@
   pkgs,
   config,
   lib,
+  inputs,
   ...
 }:
-# Hyprland plugins, built by Nix against the exact Hyprland this system runs.
+# Hyprland plugins, built by Nix against the exact Hyprland this system runs (hyprglass is
+# upstream's prebuilt release instead, checked against that same Hyprland, see hyprglass.nix).
 #
 # Replaces hyprpm: hyprpm compiles plugins at runtime against downloaded headers, which
 # go stale on every Hyprland update ("headers outdated" / version mismatch) and need a
@@ -24,12 +26,13 @@ let
   });
 
   hyprglass = pkgs.callPackage ./hyprglass.nix {
-    inherit (hyprlandPlugins) mkHyprlandPlugin;
+    hyprland = config.programs.hyprland.package;
+    src = inputs.hyprglass;
   };
 
   plugins = [
     hyprlandPlugins.hyprbars # title bars (SUPER+B toggles them)
-    hyprglass # liquid glass windows/layers (packaged here, see hyprglass.nix)
+    hyprglass # liquid glass windows/layers (prebuilt upstream release, see hyprglass.nix)
     hyprspace # workspace overview (SUPER+O), vertical like niri/umbriel
     # Removed: hyprfocus (the focus glow + dim_inactive cover it), hy3 (the built-in
     # layouts cover it), hypr-dynamic-cursors (does not build on Hyprland 0.57)

@@ -1,41 +1,24 @@
 # HyprGlass: Liquid Glass window/layer effect for Hyprland (https://github.com/hyprnux/hyprglass).
-# Not in nixpkgs. Upstream pins one release per Hyprland commit (hyprpm.toml `commit_pins`);
-# bump `rev`/`hash` together with Hyprland, using the pin listed for the new Hyprland commit.
+# Not in nixpkgs, so instead of compiling it this uses upstream's prebuilt hyprglass.so from the
+# latest GitHub release (flake input `hyprglass`, moved by `nix flake update`). Upstream builds each
+# release against one Hyprland commit; a plugin built for another commit is refused by Hyprland, so
+# when the release and this system's Hyprland disagree nothing is installed (plugins.lua then skips
+# hyprglass) until a matching release comes out or nixpkgs catches up.
 {
-  lib,
-  fetchFromGitHub,
-  mkHyprlandPlugin,
-  wayland-scanner,
+  runCommandLocal,
+  hyprland,
+  src,
 }:
-mkHyprlandPlugin (finalAttrs: {
-  pluginName = "hyprglass";
-  version = "1.2.0"; # pinned for Hyprland 0.57.2 (11cbc6c)
-
-  src = fetchFromGitHub {
-    owner = "hyprnux";
-    repo = "hyprglass";
-    rev = "56714382e7ee6a46826bc8586f6d68b662c60c8a";
-    hash = "sha256-yWfeuLNVhoLYDmrFrZ8YDoHSFObwvKoplwHvTulPWTs=";
-  };
-
-  # Per-surface blur scratch buffers instead of one shared buffer reallocated many times a second
-  patches = [ ./hyprglass-blur-temp.patch ];
-
-  nativeBuildInputs = [ wayland-scanner ];
-
-  # No .git in the store source: give `hyprctl plugin list` the real version.
-  makeFlags = [ "HYPRGLASS_VERSION=${finalAttrs.version}" ];
-
-  installPhase = ''
-    runHook preInstall
-    install -Dm755 hyprglass.so $out/lib/libhyprglass.so
-    runHook postInstall
-  '';
-
-  meta = {
-    description = "Apple-style Liquid Glass effect for Hyprland";
-    homepage = "https://github.com/hyprnux/hyprglass";
-    license = lib.licenses.bsd3;
-    platforms = lib.platforms.linux;
-  };
-})
+runCommandLocal "hyprglass-prebuilt" { pname = "hyprglass"; }
+  ''
+    # The download stays referenced (symlinks, no copy) so GC can't drop it: the lock points at
+    # the moving "latest" URL, and a re-download after a new release would fail its hash check.
+    mkdir -p $out/lib
+    ln -s ${src} $out/release.so
+    want=$(sed -n 's/^#define GIT_COMMIT_HASH *"\([0-9a-f]*\)".*/\1/p' ${hyprland.dev}/include/hyprland/src/version.h)
+    if grep -qaF "$want" ${src}; then
+      ln -s ${src} $out/lib/libhyprglass.so
+    else
+      echo "hyprglass: latest release is not built for Hyprland $want; skipping it" >&2
+    fi
+''
