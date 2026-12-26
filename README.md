@@ -75,9 +75,9 @@ home-manager switch --flake path:.#<username>
 
 ### System (`host/`)
 
-- Secure Boot with lanzaboote, keys generated and enrolled automatically. Plymouth boot splash.
+- Secure Boot with lanzaboote. The first rebuild creates the keys, and the next reboot enrolls them if the firmware is in Setup Mode. Plymouth boot splash.
 - ly as the display manager. GNOME, Hyprland, niri and Umbriel as sessions.
-- Hyprland plugins (hyprglass, hyprbars, hyprspace) built against the installed Hyprland, with local patches, so there's no hyprpm.
+- Hyprland plugins without hyprpm: hyprbars and a patched hyprspace built against the installed Hyprland, and upstream's prebuilt hyprglass.
 - GPU drivers, PipeWire audio, Bluetooth, networking and firewall, fonts and the system theme.
 - Power: suspend on a short power-button press, USB input devices kept awake, Bluetooth adapters allowed to wake the laptop.
 - Swap and hibernation, Nix garbage collection and store optimization.
