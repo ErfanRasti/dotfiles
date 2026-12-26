@@ -31,19 +31,12 @@ let
   globalConfig = {
     # Open the agents view (background sessions list) when `claude` starts.
     defaultToAgentsView = true;
+    # obscura's MCP server (headless browser), in every project.
+    mcpServers.obscura = {
+      command = "obscura";
+      args = [ "mcp" ];
+    };
   };
-
-  # `graphify update` re-execs python, which then can't import graphify ("No module named
-  # graphify"). Give the child the package's own path too. Drop once
-  # https://github.com/NixOS/nixpkgs/pull/576766 lands (harmless if left: same prefix twice).
-  graphify = pkgs.graphify.overridePythonAttrs (old: {
-    makeWrapperArgs = (old.makeWrapperArgs or [ ]) ++ [
-      "--prefix"
-      "PYTHONPATH"
-      ":"
-      "${placeholder "out"}/${pkgs.python3.sitePackages}:${pkgs.python3.pkgs.makePythonPath old.dependencies}"
-    ];
-  });
 
   merge = pkgs.writeShellScript "claude-config-merge" ''
     set -eu
@@ -64,9 +57,11 @@ in
 {
   # graphify: code/docs -> queryable knowledge graph, exposed to Claude as a skill.
   # codegraph: per-project code index, exposed to Claude as an MCP server.
+  # obscura: headless browser, exposed to Claude as an MCP server.
   home.packages = [
-    graphify
+    pkgs.graphify
     pkgs.codegraph
+    pkgs.obscura
   ];
 
   # Nix updates codegraph, so skip its check for a newer npm release.
@@ -78,6 +73,7 @@ in
   # MCP server too. Index a project with `codegraph init` in it.
   # Runs after graphify: graphify's `# graphify` section runs to the next H1 or EOF, so
   # its reinstall deletes any block below it, including codegraph's.
+  # ~/.claude/CLAUDE.md is stowed from dotfiles/claude, so their edits land in the repo.
   home.activation.codegraph =
     let
       cg = lib.getExe pkgs.codegraph;
@@ -91,7 +87,7 @@ in
   # `graphify install` copies its skill to ~/.claude/skills/graphify and registers it in
   # ~/.claude/CLAUDE.md. Idempotent; rerun each switch so the skill tracks the package.
   home.activation.graphify = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    run --quiet ${lib.getExe graphify} install \
+    run --quiet ${lib.getExe pkgs.graphify} install \
       || warnEcho "graphify: install for Claude Code failed, skipping"
   '';
 
