@@ -6,12 +6,12 @@
     // An application can request the notification server to enter
     // an "inhibited" state, usually because it wants full user attention without interruptions.
     "format-icons": {
-      "notification": "󰂚<span foreground='#28d67f'><sup></sup></span>",
-      "dnd-notification": "󰂛<span foreground='#28d67f'><sup></sup></span>",
+      "notification": "󰂚<sup></sup>",
+      "dnd-notification": "󰂛<sup></sup>",
       "none": "󰂚",
       "dnd-none": "󰂛",
-      "inhibited-notification": "󰂚<span foreground='#28d67f'><sup></sup></span>",
-      "dnd-inhibited-notification": "󰂛<span foreground='#28d67f'><sup></sup></span>",
+      "inhibited-notification": "󰂚<sup></sup>",
+      "dnd-inhibited-notification": "󰂛<sup></sup>",
       "inhibited-none": "󰂚",
       "dnd-inhibited-none": "󰂛"
     },

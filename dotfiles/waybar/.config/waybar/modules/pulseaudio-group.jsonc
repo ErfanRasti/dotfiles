@@ -12,11 +12,11 @@
 
   "pulseaudio": {
     "format": "{icon} {volume}% {format_source}",
-    "format-muted": "<span color='#f53c3c'>{icon}</span> {format_source}",
+    "format-muted": "<span alpha='50%'>{icon}</span> {format_source}",
     "format-bluetooth": "{icon} 󰂯 {volume}% {format_source}",
-    "format-bluetooth-muted": "<span color='#f53c3c'>{icon} 󰂯</span> {format_source}",
+    "format-bluetooth-muted": "<span alpha='50%'>{icon} 󰂯</span> {format_source}",
     "format-source": "󰍬",
-    "format-source-muted": "<span color='#f53c3c'>󰍭</span>",
+    "format-source-muted": "<span alpha='50%'>󰍭</span>",
     "format-icons": {
       "default": ["", "", ""],
       "default-muted": "",

@@ -14,23 +14,34 @@
 .module,
 #gamemode,
 #privacy-item {
-  background-color: alpha(@surface_container_low, 0.5);
-  color: @primary;
-  padding: 0px 5px 0px 5px;
+  background-color: alpha(@surface_container_low, 0.7);
+  color: @on_surface;
+  padding: 0px 8px 0px 8px;
   margin: 1px;
-  border-radius: 5px;
+  border-radius: 8px;
   box-shadow: 0px 0px 1px 0px alpha(@shadow, 0.25);
   border: 0px solid transparent;
   background-clip: padding-box;
-  transition: all 0.2s ease-in-out;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
 }
 
 .module:hover:not(#workspaces):not(#pulseaudio-slider),
 #gamemode:hover,
 #privacy:hover {
-  background-color: @tertiary;
-  color: @on_tertiary;
-  border-radius: 5px;
+  background-image: linear-gradient(
+    alpha(@on_surface, 0.12),
+    alpha(@on_surface, 0.12)
+  ); /* a tint over the module's own colour, so its state stays visible */
+}
+
+/* Pressed: answers at once, no fade */
+.module:active:not(#workspaces):not(#pulseaudio-slider),
+#gamemode:active {
+  background-image: linear-gradient(
+    alpha(@on_surface, 0.24),
+    alpha(@on_surface, 0.24)
+  );
+  transition: none;
 }
 
 /* make the bar more compact */
@@ -55,16 +66,17 @@ window#waybar.hidden {
   opacity: 0;
 }
 
-/*****----- tooltip -----*****/
-tooltip {
-  background: alpha(@secondary_container, 0.9);
-  border: 1px solid @outline;
-  border-radius: 5px;
-  color: @on_secondary_container;
-  transition: all 0.2s ease-in-out;
+/*****----- tooltip, tray menu -----*****/
+tooltip,
+#tray menu {
+  background: alpha(@surface_container, 0.95);
+  border: 1px solid @outline_variant;
+  border-radius: 10px;
+  color: @on_surface;
 }
 tooltip label {
-  color: @on_secondary_container;
+  color: @on_surface;
+  font-weight: normal;
 }
 
 /*****----- powermenu group -----*****/
@@ -73,7 +85,7 @@ tooltip label {
   padding-right: 5px;
   padding-left: 5px;
   margin: 1px 0px 1px 1px;
-  border-radius: 5px 0px 0px 5px;
+  border-radius: 8px 0px 0px 8px;
 }
 
 #custom-quit {
@@ -89,7 +101,7 @@ tooltip label {
   padding-right: 5px;
   padding-left: 5px;
   margin: 1px 1px 1px 0px;
-  border-radius: 0px 5px 5px 0px;
+  border-radius: 0px 8px 8px 0px;
 }
 
 /*****----- workspaces -----*****/
@@ -101,40 +113,32 @@ tooltip label {
 #workspaces button {
   padding: 0px 1px 0px 1px;
   margin: 1px 1px 1px 1px;
-  background-color: alpha(@primary, 0.2);
-  color: @on_primary_container;
-  border-radius: 5px;
-  transition: all 0.3s ease-in-out;
+  background-color: alpha(@on_surface, 0.12);
+  color: @on_surface;
+  border-radius: 6px;
+  transition: background-color 0.2s ease-out, color 0.2s ease-out;
 }
 
 #workspaces button.empty {
-  background-color: @tertiary;
-  color: @on_tertiary;
+  /* nothing there: the quietest */
+  background-color: transparent;
+  color: alpha(@on_surface, 0.5);
 }
 
 #workspaces button.special,
-#workspaces button.persistent,
 #workspaces button.visible {
   background-color: @tertiary_container;
   color: @on_tertiary_container;
 }
 
 #workspaces button.urgent {
-  background-color: alpha(@secondary, 0.75);
-  border-radius: 5px;
-  color: @on_secondary;
+  background-color: @error_container;
+  color: @on_error_container;
 }
 
 #workspaces button.active {
-  background: linear-gradient(
-    90deg,
-    @primary 0%,
-    @secondary 50%,
-    @tertiary 100%
-  );
   background-color: @primary;
   color: @on_primary;
-  transition: all 0.3s ease-in-out;
 }
 
 #workspaces .taskbar-window {
@@ -143,10 +147,9 @@ tooltip label {
   padding: 0px 1px 0px 1px;
 }
 
-#workspaces button:hover {
-  background-color: @tertiary;
-  color: @on_tertiary;
-  border-radius: 5px;
+#workspaces button:hover:not(.active) {
+  background-color: alpha(@on_surface, 0.24);
+  color: @on_surface;
 }
 
 /*****----- window -----*****/
@@ -178,15 +181,23 @@ window#waybar.fullscreen #windowcount {
   color: @on_primary_container;
 }
 
-/*****----- custom notification, clock, and power profiles daemon -----*****/
-#custom-notification,
-#clock,
-#power-profiles-daemon {
-  color: @tertiary;
+/*****----- clock -----*****/
+#clock {
+  color: @primary;
+  font-size: 15px;
 }
 
-#clock {
-  font-size: 15px;
+/*****----- icon-only modules -----*****/
+#custom-notification,
+#power-profiles-daemon,
+#custom-lock,
+#custom-quit,
+#custom-suspend,
+#idle_inhibitor,
+#bluetooth,
+#network,
+#battery {
+  color: @tertiary;
 }
 
 /*****----- power profiles daemon -----*****/
@@ -198,13 +209,6 @@ window#waybar.fullscreen #windowcount {
 }
 
 /*****----- tray -----*****/
-#tray menu {
-  background: alpha(@secondary_container, 0.9);
-  border: 1px solid @outline;
-  color: @on_secondary_container;
-  transition: all 0.2s ease-in-out;
-}
-
 #tray > .passive {
   color: @secondary;
   /* It controls how icons are visually rendered */
@@ -241,12 +245,13 @@ window#waybar.fullscreen #windowcount {
 /*****----- cpu, memory, and temperature -----*****/
 #cpu,
 #temperature,
-#memory {
-  color: @secondary;
+#memory,
+#language {
+  color: @secondary; /* readings */
 }
 
 #cpu {
-  border-radius: 5px 0px 0px 5px;
+  border-radius: 8px 0px 0px 8px;
   margin: 1px 0px 1px 1px;
 }
 
@@ -256,7 +261,7 @@ window#waybar.fullscreen #windowcount {
 }
 
 #memory {
-  border-radius: 0px 5px 5px 0px;
+  border-radius: 0px 8px 8px 0px;
   margin: 1px 1px 1px 0px;
 }
 
@@ -286,7 +291,7 @@ window#waybar.fullscreen #windowcount {
 #pulseaudio-slider highlight {
   min-width: 2px;
   border-radius: 5px;
-  background-color: @on_primary_container;
+  background-color: @primary;
 }
 
 #pulseaudio-slider slider {
