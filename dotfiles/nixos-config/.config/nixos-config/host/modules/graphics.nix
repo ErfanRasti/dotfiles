@@ -132,7 +132,7 @@ let
             ;;
           screenpad-off)
             echo 4 >/sys/class/backlight/asus_screenpad/bl_power
-            pkill -f drm-device=/dev/dri/screenpad || true
+            pkill -x screenpad-copy || true
             modprobe -r -w 5000 nvidia_drm
             # nvidia_drm leaves this one loaded, which keeps the card awake.
             modprobe -r nvidia || echo "still used by a dgpu command"
@@ -190,11 +190,37 @@ let
     };
 
     # Hide the card from every compositor: umbriel handing it an Intel buffer crashes
-    # nvidia_drm (580) and freezes the desktop. Only the ScreenPad's mpv opens it.
+    # nvidia_drm (580) and freezes the desktop. Only screenpad-copy opens it.
     # RUN= also drops systemd's uaccess step, which would lock the video group out.
     services.udev.extraRules = ''
       SUBSYSTEM=="drm", KERNEL=="card[0-9]*", DRIVERS=="nvidia", ENV{ID_SEAT}="seat-screenpad", TAG-="seat", TAG-="master-of-seat", SYMLINK+="dri/screenpad", RUN="${pkgs.coreutils}/bin/chmod 660 $devnode"
     '';
+
+    # Shows umbriel's virtual output on the panel, for toggle_screenpad.sh.
+    environment.systemPackages = [
+      (pkgs.runCommandCC "screenpad-copy"
+        {
+          nativeBuildInputs = with pkgs; [
+            pkg-config
+            wayland-scanner
+          ];
+          buildInputs = with pkgs; [
+            libdrm
+            wayland
+          ];
+        }
+        ''
+          for p in image-capture-source image-copy-capture foreign-toplevel-list; do
+            xml=${pkgs.wayland-protocols}/share/wayland-protocols/staging/ext-$p/ext-$p-v1.xml
+            wayland-scanner client-header $xml ext-$p-v1.h
+            wayland-scanner private-code $xml ext-$p-v1.c
+          done
+          mkdir -p $out/bin
+          $CC -std=gnu17 -O2 -Wall -D_GNU_SOURCE -I. ${./screenpad-copy.c} *.c \
+            $(pkg-config --cflags --libs wayland-client libdrm) -o $out/bin/screenpad-copy
+        ''
+      )
+    ];
 
     # The loaded driver may not survive suspend.
     systemd.targets.sleep.wants = [ "dgpu@screenpad-off.service" ];

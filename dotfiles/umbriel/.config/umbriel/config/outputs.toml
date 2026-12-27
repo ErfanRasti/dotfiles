@@ -14,6 +14,7 @@ focus_at_startup = true
 # A virtual output that scripts/toggle_screenpad.sh creates and copies to the panel.
 [output.ScreenPad]
 scale = 2.0
+transform = "270" # the panel is mounted sideways
 position = [288, 864]
 
 # Remove the laptop panel from the desktop while the lid is closed.
