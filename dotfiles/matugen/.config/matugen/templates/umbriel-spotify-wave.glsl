@@ -10,6 +10,12 @@ const float V_SHIFT      = 0.10;  // wave band centre, as a fraction above the m
 const float V_SPAN       = 0.85;  // wave band half-height, as a fraction of the window
 const float V_FLAT       = 0.60;  // inner part of the band (fraction of V_SPAN) at full strength
 
+// The window shadow; keep in step with [appearance] in config/appearance.toml.
+const float BORDER_PX    = 2.0;   // border_width
+const float SHADOW_SIGMA = 12.0;  // half of shadow.softness
+const float SHADOW_Y     = 8.0;   // shadow.offset_y
+const float SHADOW_ALPHA = 0.38;  // colors.shadow (0x70) x the window opacity (0.8), and a little for the wave
+
 // Theme colours as 0xRRGGBB (exact in a float). Not umbriel's effect palette, which ends in red.
 const float HEX_PRIMARY   = float(0x{{colors.primary.default.hex_stripped}});
 const float HEX_SECONDARY = float(0x{{colors.secondary.default.hex_stripped}});
@@ -22,12 +28,6 @@ vec3 hex_rgb(float h) {
 vec4 border(vec2 uv) {
   float d = max(umbriel_border_distance(uv), 0.0);
   vec4 native = umbriel_sample(uv);
-  // Keep a window shadow when the native border area comes in empty.
-  if (native.a <= 0.01) {
-    float ds = max(umbriel_border_distance(uv - vec2(0.0, 3.0) / umbriel_size), 0.0);
-    float s = clamp(1.0 - ds / 6.0, 0.0, 1.0);
-    native = vec4(0.0, 0.0, 0.0, 0.44 * s * s);
-  }
 
   // Window half-extents and centre-relative position, in logical px
   vec2 win_half = max(umbriel_border_hole.zw * umbriel_size * 0.5, vec2(1.0));
@@ -85,5 +85,14 @@ vec4 border(vec2 uv) {
                   hex_rgb(HEX_TERTIARY), max(pos - 1.0, 0.0));
 
   vec3 beam = mix(base, vec3(1.0), trace * (0.25 + 0.50 * min(loudness, 1.0)));
-  return mix(native, vec4(beam, 1.0), min(trace + glow, 1.0));  // beam over native
+  float light = clamp(trace + glow - 0.01, 0.0, 1.0);  // exactly 0 once the glow has faded
+
+  // Umbriel cuts the window shadow out wherever this draws anything, even a faint glow, which
+  // left a pale band around the border. So put the same shadow back under the light.
+  if (native.a <= 0.01 && light > 0.0) {
+    // Blurred box: a logistic curve across each edge, within 1% of the Gaussian one
+    vec2 s = 1.0 / (1.0 + exp((abs(p - vec2(0.0, SHADOW_Y)) - win_half - BORDER_PX) * 1.702 / SHADOW_SIGMA));
+    native = vec4(0.0, 0.0, 0.0, SHADOW_ALPHA * s.x * s.y);
+  }
+  return mix(native, vec4(beam, 1.0), light);  // beam over native
 }
