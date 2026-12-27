@@ -11,7 +11,7 @@ done
 
 . "$(dirname "$0")/shared/theme.sh"
 
-modes=("󰟸 Touchpad" "󰍹 With ScreenPad" "󰤳 Both off")
+modes=("󰟸 Touchpad" "󰓶 With ScreenPad" "󰤳 Both off")
 [ -e /sys/class/backlight/asus_screenpad ] || modes=("${modes[0]}" "${modes[2]}")
 off=$((${#modes[@]} - 1))
 
