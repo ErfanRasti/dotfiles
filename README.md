@@ -122,7 +122,7 @@ home-manager switch --flake path:.#<username>
 
 ### Launchers, notifications and helpers
 
-- `rofi`: launcher, power menu, clipboard history with image previews, emoji picker and window switcher. Applets cover apps-as-root, battery and charge threshold, brightness, media player, power profile, quicklinks, screenshots and volume. The keybindings menu lists the running compositor's binds (Hyprland, niri or Umbriel).
+- `rofi`: launcher, power menu, clipboard history with image previews, emoji picker and window switcher. Applets cover apps-as-root, battery and charge threshold, brightness, media player, power profile, quicklinks, screenshots, touchpad and ScreenPad modes, and volume. The keybindings menu lists the running compositor's binds (Hyprland, niri or Umbriel).
 - `vicinae`: a Raycast-style launcher.
 - `swaync`: notification center with sounds and quick toggles for Wi-Fi, Bluetooth, airplane mode, dark mode, hypridle and hyprsunset.
 - `swayosd`: volume and brightness popups.

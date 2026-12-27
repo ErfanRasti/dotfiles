@@ -66,15 +66,16 @@
 "Ctrl+Shift+F4" = { action = "spawn ~/.config/umbriel/scripts/toggle_app.py htop kitty --override confirm_os_window_close=0 --class htop -e htop --force-float", repeat = false }
 
 # Rofi applets
-"Mod+Alt+A" = "spawn ~/.config/rofi/applets/scripts/apps.sh"
-"Mod+Alt+Shift+A" = "spawn ~/.config/rofi/applets/scripts/appsasroot.sh"
-"Mod+Alt+Q" = "spawn ~/.config/rofi/applets/scripts/quicklinks.sh"
-"Mod+Ctrl+B" = "spawn ~/.config/rofi/applets/scripts/battery.sh"
-"Mod+Alt+V" = "spawn ~/.config/rofi/applets/scripts/volume.sh"
-"Mod+Alt+B" = "spawn ~/.config/rofi/applets/scripts/brightness.sh"
-"Mod+Alt+P" = "spawn ~/.config/rofi/applets/scripts/player.sh"
-"Mod+Shift+Escape" = "spawn ~/.config/rofi/powermenu/run.sh"
-"Mod+Ctrl+P" = "spawn ~/.config/rofi/applets/scripts/powermenu.sh"
+"Mod+Alt+A" = { action = "spawn ~/.config/rofi/applets/scripts/apps.sh", repeat = false }
+"Mod+Alt+Shift+A" = { action = "spawn ~/.config/rofi/applets/scripts/appsasroot.sh", repeat = false }
+"Mod+Alt+Q" = { action = "spawn ~/.config/rofi/applets/scripts/quicklinks.sh", repeat = false }
+"Mod+Ctrl+B" = { action = "spawn ~/.config/rofi/applets/scripts/battery.sh", repeat = false }
+"Mod+Alt+V" = { action = "spawn ~/.config/rofi/applets/scripts/volume.sh", repeat = false }
+"Mod+Alt+B" = { action = "spawn ~/.config/rofi/applets/scripts/brightness.sh", repeat = false }
+"Mod+Alt+P" = { action = "spawn ~/.config/rofi/applets/scripts/player.sh", repeat = false }
+"Mod+Alt+S" = { action = "spawn ~/.config/rofi/applets/scripts/touchpad.sh menu", repeat = false } # pick the touchpad mode
+"Mod+Shift+Escape" = { action = "spawn ~/.config/rofi/powermenu/run.sh", repeat = false }
+"Mod+Ctrl+P" = { action = "spawn ~/.config/rofi/applets/scripts/powermenu.sh", repeat = false }
 
 # Music / visualizer
 "Mod+Alt+Ctrl+P" = { action = "spawn kitty --title fum fum", repeat = false }
@@ -83,7 +84,7 @@
 "Mod+R" = { action = "spawn ~/.config/umbriel/scripts/reload_config.sh", repeat = false }
 "Mod+Shift+Q" = { action = "session-quit", repeat = false }
 "Mod+Shift+P" = { action = "dpms-off", repeat = false }
-"XF86TouchpadToggle" = { action = "spawn ~/.config/umbriel/scripts/toggle_screenpad.sh", repeat = false } # ScreenPad (touchpad display) on/off
+"XF86TouchpadToggle" = { action = "spawn ~/.config/rofi/applets/scripts/touchpad.sh", repeat = false } # next mode: touchpad, touchpad + ScreenPad, both off
 # Escape hatch so a buggy app can't hold shortcuts hostage.
 "Mod+Ctrl+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 
