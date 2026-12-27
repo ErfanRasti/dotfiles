@@ -2,17 +2,18 @@
 @import "colors.css";
 
 * {
-  font-family: "Caskaydia Cove Nerd Font Propo";
+  font-family: "CaskaydiaCove Nerd Font Propo";
   font-size: 14px;
   font-weight: bold;
 }
 :root {
   --cc-bg: @surface_container_low;
-  --cc-bg-alpha: 0.6;
-  --noti-border-color: @outline;
+  --cc-bg-alpha: 0.8; /* the bigger the glass, the thicker */
+  --noti-border-color: @outline_variant;
   --noti-bg: @surface_container;
   --noti-bg-alpha: 0.8;
   --noti-bg-darker: @surface_dim;
+  --noti-bg-alt: alpha(@on_surface, 0.08);
   --noti-bg-hover: @surface_bright;
   --noti-button-bg-hover: @primary_container;
   --text-noti-button-bg-hover: @on_primary_container;
@@ -21,7 +22,8 @@
   --noti-close-bg-hover: @tertiary_container;
   --text-noti-close-bg-hover: @on_tertiary_container;
   --text-color: @on_surface;
-  --text-color-disabled: @on_secondary;
+  --text-color-muted: @on_surface_variant;
+  --text-color-disabled: @outline;
   --bg-selected: @surface_tint;
   --notification-icon-size: 64px;
   --notification-app-icon-size: calc(var(--notification-icon-size) / 3);
@@ -29,12 +31,11 @@
   --border: 1px solid var(--noti-border-color);
   --border-radius: 20px;
   --notification-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.7),
-    0 2px 6px 2px rgba(0, 0, 0, 0.3);
+    0 1px 2px alpha(@shadow, 0.2), 0 4px 12px alpha(@shadow, 0.25);
   --font-size-body: 15px;
   --font-size-summary: 16px;
-  --hover-transition: background 0.15s ease-in-out;
-  --group-collapse-transition: opacity 400ms ease-in-out;
+  --hover-transition: background 0.15s ease-out;
+  --group-collapse-transition: opacity 250ms ease-out;
 }
 
 .blank-window {
@@ -46,10 +47,6 @@
   background: transparent;
 }
 
-.floating-notifications .notification {
-  box-shadow: none;
-}
-
 /********************************** Close Button **********************************/
 .close-button {
   background: var(--noti-close-bg);
@@ -59,7 +56,7 @@
 }
 .close-button:hover {
   background: var(--noti-close-bg-hover);
-  color: var(--text-color);
+  color: var(--text-noti-close-bg-hover);
 }
 
 /********************************** Notification Row **********************************/
@@ -81,24 +78,25 @@
   min-height: 50px;
   background: alpha(var(--noti-bg), var(--noti-bg-alpha));
   padding: 0px 0px 0px 5px;
+  border: var(--border);
+  border-radius: var(--border-radius);
+  box-shadow: var(--notification-shadow);
 }
 
 .notification-row .notification-background .notification.low {
   /* Low Priority Notification */
   background: alpha(@surface_container_low, var(--noti-bg-alpha));
-  box-shadow: 0px 0px 4px alpha(@on_surface, 1);
 }
 
 .notification-row .notification-background .notification.normal {
   /* Normal Priority Notification */
   background: alpha(var(--noti-bg), var(--noti-bg-alpha));
-  box-shadow: 0px 0px 4px alpha(@on_surface, 1);
 }
 
 .notification-row .notification-background .notification.critical {
   /* Critical Priority Notification */
   background: alpha(@surface_container_high, var(--noti-bg-alpha));
-  box-shadow: 0px 0px 4px alpha(@on_surface, 1);
+  border-color: @error;
 }
 
 .notification-row
@@ -194,10 +192,10 @@
   .text-box
   .time {
   /* Notification time-ago */
-  font-size: var(--font-size-summary);
-  font-weight: bold;
+  font-size: 13px;
+  font-weight: normal;
   background: transparent;
-  color: var(--text-color);
+  color: var(--text-color-muted);
   text-shadow: none;
   margin-right: 30px;
 }
@@ -271,7 +269,7 @@
   .inline-reply
   .inline-reply-button {
   margin-left: 4px;
-  background: rgba(var(--noti-bg), var(--noti-bg-alpha));
+  background: alpha(var(--noti-bg), var(--noti-bg-alpha));
   border: var(--border);
   border-radius: var(--border-radius);
   color: var(--text-color);
@@ -338,7 +336,7 @@
 /********************************** Notification Group **********************************/
 .notification-group {
   /* Styling only for Grouped Notifications */
-  transition: opacity 200ms ease-in-out;
+  transition: opacity 200ms ease-out;
   /* The groups close button */
 }
 
@@ -456,12 +454,12 @@
 }
 
 .control-center .control-center-list .notification {
-  box-shadow: var(--notification-shadow);
+  box-shadow: none; /* already on the panel's glass: a tint is enough */
 }
 
 .control-center .control-center-list .notification .notification-default-action,
 .control-center .control-center-list .notification .notification-action {
-  transition: var(--group-collapse-tranistion), var(--hover-transition);
+  transition: var(--group-collapse-transition), var(--hover-transition);
 }
 
 .control-center
@@ -481,6 +479,7 @@
 
 /************** Title Widget **************/
 .widget-title > label {
+  color: @primary;
   margin-right: 8px;
   font-size: 20px;
 }
@@ -603,12 +602,7 @@
 
 .widget-buttons-grid flowboxchild > button.toggle:checked {
   /* style given to the active toggle button */
-  background: linear-gradient(
-    45deg,
-    @primary 0%,
-    @secondary 50%,
-    @tertiary 100%
-  );
+  background: @primary;
   color: @on_primary;
 }
 
@@ -616,14 +610,14 @@
   /* style given to the toggle button hover */
   background: @primary_container;
   color: @on_primary_container;
-  transition: opacity 0.15s ease-in-out;
+  transition: var(--hover-transition);
 }
 
 .widget-buttons-grid flowboxchild > button.toggle:hover:checked {
   /* style given to the active toggle button hover */
-  background: @tertiary;
-  color: @on_tertiary;
-  transition: opacity 0.15s ease-in-out;
+  background: alpha(@primary, 0.85);
+  color: @on_primary;
+  transition: var(--hover-transition);
 }
 
 /************** Menubar Widget **************/
@@ -708,68 +702,31 @@
 /************** Slider Widget **************/
 .control-center trough {
   border-radius: 20px;
-  background: linear-gradient(
-    0deg,
-    @primary_container 0%,
-    @tertiary_container 100%
-  );
-  box-shadow: 0px 0px 5px alpha(@on_surface, 0.5);
+  background: alpha(@on_surface, 0.16);
 }
 
 .control-center trough highlight {
+  /* no transition: the fill stays under the pointer while dragging */
   padding: 5px;
-  background: linear-gradient(0deg, @primary 0%, @tertiary 100%);
+  background: @primary;
   border-radius: 20px;
-  box-shadow: 0px 0px 3px alpha(@on_surface, 1);
-  transition: all 0.4s ease;
-}
-
-.control-center trough highlight:hover {
-  padding: 5px;
-  background: linear-gradient(0deg, @secondary 0%, @tertiary 100%);
-  border-radius: 20px;
-  box-shadow: 0px 0px 3px alpha(@on_surface, 1);
-  transition: opacity 0.3s ease;
 }
 
 .widget-slider label {
   font-size: inherit;
 }
 
-/* Inherits .control-center */
-.widget-backlight trough,
-.widget-volume trough {
-  background: linear-gradient(
-    90deg,
-    @primary_container 0%,
-    @tertiary_container 100%
-  );
-}
-
-/* Inherits .control-center */
-.widget-backlight trough highlight,
-.widget-volume trough highlight {
-  background: linear-gradient(90deg, @primary 0%, @tertiary 100%);
-}
-
-/* Inherits .control-center */
-.widget-backlight trough highlight:hover,
-.widget-volume trough highlight:hover {
-  background: linear-gradient(90deg, @secondary 0%, @tertiary 100%);
-}
-
 .widget-backlight trough slider,
 .widget-volume trough slider {
-  background: @secondary;
+  background: @primary;
   min-width: 2px;
   min-height: 2px;
 }
 
 .widget-backlight trough slider:hover,
 .widget-volume trough slider:hover {
-  background: @tertiary;
-  transition: opacity 0.3s ease-in-out;
-  box-shadow: 0px 0px 3px alpha(@on_surface, 1);
+  background: @primary;
+  box-shadow: 0px 1px 3px alpha(@shadow, 0.4);
 }
 
 /************** Inhibitors Widget **************/
