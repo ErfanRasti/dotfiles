@@ -6,12 +6,13 @@
   ...
 }:
 let
-  # `gpu` comes from identity.nix (default "ampere"). It picks the driver
-  # options below; the boot layout is the same for both.
-  # The default boot has no NVIDIA driver and the card sits in D3cold.
-  # The "nvidia" boot entry loads it for CUDA / `nvidia-offload`.
-  #   ampere: RTD3 (finegrained) powers the dGPU off when idle.
-  #   pascal: no RTD3, so a loaded driver keeps the dGPU awake (~5-10 W).
+  # `gpu` comes from identity.nix (default "ampere").
+  # The default boot has no NVIDIA driver loaded and the card sits in D3cold.
+  # `dgpu <command>` loads it on demand, see `onDemand`.
+  #   ampere: the "nvidia" boot entry keeps it loaded, for `nvidia-offload`. RTD3
+  #     (finegrained) powers the dGPU off when idle.
+  #   pascal: no RTD3, so a loaded driver keeps the dGPU awake (~5-10 W). There is no
+  #     "nvidia" entry.
   pascal = gpu == "pascal";
 
   # First display controller of a PCI vendor, as "PCI:bus:dev:fn".
@@ -29,9 +30,6 @@ let
       # Load nvidia driver for Xorg and Wayland
       services.xserver.videoDrivers = [ "nvidia" ];
 
-      # legacy_580 doesn't build on Linux 7.4 yet. Drop once nixpkgs patches it.
-      boot.kernelPackages = lib.mkIf pascal (lib.mkForce pkgs.linuxPackages_7_3);
-
       environment.systemPackages = [ config.hardware.nvidia.package.bin ];
 
       # Nvidia Graphics
@@ -48,8 +46,7 @@ let
 
         # Fine-grained power management. Turns off GPU when not in use.
         # Experimental and only works on modern Nvidia GPUs (Turing or newer).
-        # Pascal has no RTD3, so it stays on whenever the driver is loaded.
-        powerManagement.finegrained = !pascal;
+        powerManagement.finegrained = true;
 
         # Use the NVidia open source kernel module (not to be confused with the
         # independent third-party "nouveau" open source driver).
@@ -57,20 +54,14 @@ let
         # supported GPUs is at:
         # https://github.com/NVIDIA/open-gpu-kernel-modules#compatible-gpus
         # Only available from driver 515.43.04+
-        # Pascal has no GSP, so the open module fails to probe it.
-        open = !pascal;
+        open = true;
 
         # Enable the Nvidia settings menu,
         # accessible via `nvidia-settings`.
         nvidiaSettings = true;
 
         # Optionally, you may need to select the appropriate driver version for your specific GPU.
-        # Pascal support ended with the 580 branch; `stable` dropped it.
-        package =
-          if pascal then
-            config.boot.kernelPackages.nvidiaPackages.legacy_580
-          else
-            config.boot.kernelPackages.nvidiaPackages.stable;
+        package = config.boot.kernelPackages.nvidiaPackages.stable;
 
         prime = {
           offload = {
@@ -97,8 +88,125 @@ let
           echo "INFO: Find your bus IDs by running: lspci | grep -E 'VGA|3D'"
         '';
     };
+
+  # Default boot: load the driver only while a `dgpu <command>` runs (or the ScreenPad
+  # is on), then unload it so the card drops back to D3cold.
+  # Pascal support ended with the 580 branch; `stable` dropped it. It also has no GSP,
+  # which the open module and its firmware need.
+  nvidiaPkg =
+    with config.boot.kernelPackages.nvidiaPackages;
+    if pascal then legacy_580 else stable;
+  onDemand = {
+    boot.extraModulePackages = [ (if pascal then nvidiaPkg.mod else nvidiaPkg.open) ];
+    hardware.firmware = lib.optional (!pascal) nvidiaPkg.firmware;
+    # Only stops autoloading; dgpu@ below still loads them by name.
+    boot.blacklistedKernelModules = [
+      "nvidia"
+      "nvidia_drm"
+    ];
+
+    # CUDA needs nvidia_uvm, the ScreenPad nvidia_drm. Both share the nvidia module, which
+    # is only removed once neither uses it.
+    systemd.services."dgpu@" = {
+      description = "NVIDIA driver on demand (%i)";
+      before = [ "sleep.target" ];
+      path = [
+        pkgs.kmod
+        pkgs.nvidia-modprobe
+        pkgs.procps
+      ];
+      scriptArgs = "%i";
+      script = ''
+        case $1 in
+          cuda-on)
+            modprobe nvidia_uvm
+            nvidia-modprobe -c 255 -c 0
+            nvidia-modprobe -u -c 0
+            ;;
+          cuda-off) modprobe -r nvidia_uvm || echo "still used by another program" ;;
+        ''
+        + lib.optionalString pascal ''
+          screenpad-on)
+            modprobe nvidia_drm modeset=1 fbdev=0
+            udevadm settle
+            ;;
+          screenpad-off)
+            echo 4 >/sys/class/backlight/asus_screenpad/bl_power
+            pkill -f drm-device=/dev/dri/screenpad || true
+            modprobe -r -w 5000 nvidia_drm
+            # nvidia_drm leaves this one loaded, which keeps the card awake.
+            modprobe -r nvidia || echo "still used by a dgpu command"
+            ;;
+        ''
+        + ''
+        esac
+      '';
+      serviceConfig.Type = "oneshot";
+    };
+    # Start those units without a password.
+    security.polkit.extraConfig = ''
+      polkit.addRule(function (action, subject) {
+        if (action.id == "org.freedesktop.systemd1.manage-units" &&
+            action.lookup("unit").indexOf("dgpu@") == 0 &&
+            action.lookup("verb") == "start" &&
+            subject.local && subject.active && subject.isInGroup("video"))
+          return polkit.Result.YES;
+      });
+    '';
+
+    # dgpu python train.py, dgpu jupyter lab, dgpu nvidia-smi, ...
+    environment.systemPackages = [
+      (pkgs.writeShellScriptBin "dgpu" ''
+        # Shared lock: only the last running dgpu gets it exclusively and unloads the driver.
+        exec 9>"$XDG_RUNTIME_DIR/dgpu.lock"
+        flock -s 9
+        systemctl start dgpu@cuda-on || exit
+        trap 'flock -n 9 && systemctl start dgpu@cuda-off' EXIT
+        PATH=${nvidiaPkg.bin}/bin:$PATH LD_LIBRARY_PATH=${nvidiaPkg}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} "$@"
+      '')
+    ];
+  };
+
+  # ScreenPad of the ZenBook UX450FDX/UX480FD (the pascal laptop): an HDMI display on the
+  # dGPU. Its own EDID has a wrong checksum and the driver rejects it, so load a corrected
+  # copy (from the sister model UX580) and force the output on.
+  # The touchpad key toggles it in umbriel (umbriel/scripts/toggle_screenpad.sh).
+  screenPad = {
+    hardware.display = {
+      edid.packages = [
+        (pkgs.runCommandLocal "screenpad-edid" { } ''
+          install -Dm644 ${
+            pkgs.fetchurl {
+              url = "https://raw.githubusercontent.com/kan0p/asus-screenpad-linux/6b4469c4aafcb5204a1823ebf5fe5e951d28ab23/edid/ux580-tsb-fixed.bin";
+              hash = "sha256-vnnFNV44XYc9lemlyxp+hmIt6zxaZddMMSx7VveWrlM=";
+            }
+          } $out/lib/firmware/edid/screenpad.bin
+        '')
+      ];
+      outputs."HDMI-A-2" = {
+        edid = "screenpad.bin";
+        mode = "e";
+      };
+    };
+
+    # Hide the card from every compositor: umbriel handing it an Intel buffer crashes
+    # nvidia_drm (580) and freezes the desktop. Only the ScreenPad's mpv opens it.
+    # RUN= also drops systemd's uaccess step, which would lock the video group out.
+    services.udev.extraRules = ''
+      SUBSYSTEM=="drm", KERNEL=="card[0-9]*", DRIVERS=="nvidia", ENV{ID_SEAT}="seat-screenpad", TAG-="seat", TAG-="master-of-seat", SYMLINK+="dri/screenpad", RUN="${pkgs.coreutils}/bin/chmod 660 $devnode"
+    '';
+
+    # The loaded driver may not survive suspend.
+    systemd.targets.sleep.wants = [ "dgpu@screenpad-off.service" ];
+  };
 in
 {
+  imports = [
+    # Not in the "nvidia" entry, which loads the driver itself.
+    { config = lib.mkIf (pascal || config.specialisation != { }) onDemand; }
+  ]
+  ++ lib.optional pascal screenPad;
+
   assertions = [
     {
       assertion = lib.elem gpu [ "ampere" "pascal" ];
@@ -106,7 +214,7 @@ in
     }
   ];
 
-  specialisation = {
+  specialisation = lib.mkIf (!pascal) {
     nvidia.configuration = {
       imports = [ nvidia ];
       system.nixos.tags = [ "nvidia" ];
@@ -116,6 +224,9 @@ in
       environment.etc.specialisation.text = "nvidia";
     };
   };
+
+  # legacy_580 doesn't build on Linux 7.4 yet. Drop once nixpkgs patches it.
+  boot.kernelPackages = lib.mkIf pascal (lib.mkForce pkgs.linuxPackages_7_3);
 
   # Intel iGPU drives the desktop
   services.xserver.videoDrivers = lib.mkBefore [
@@ -163,7 +274,7 @@ in
   #     "Find your bus IDs by running: lspci | grep -E 'VGA|3D'"
   #   ];
 
-  # Keep the desktop off the dGPU; it stays for CUDA and `nvidia-offload`.
+  # Keep the desktop off the dGPU; it stays for CUDA, the ScreenPad and `nvidia-offload`.
   # mutter (GNOME) opens every DRM card and, with only Mesa EGL visible (see
   # __EGL_VENDOR_LIBRARY_FILENAMES above), segfaults on the NVIDIA one. This tag
   # makes mutter skip it. niri/Hyprland/umbriel already render on the iGPU only.
