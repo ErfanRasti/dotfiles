@@ -83,25 +83,24 @@ overshot = [
   0.1,
   1.05,
 ] # classic Hyprland "myBezier" with a small overshoot
-smoothIn = [0.36, 0.0, 0.66, -0.56] # slight anticipation before leaving
 quick = [0.15, 0.0, 0.1, 1.0]
 snap = [0.2, 0.9, 0.25, 1.0] # fast start, short tail: lands quickly
 
 [animation.springs]
-popSpring = { damping = 0.74, stiffness = 900 } # lively pop with one soft bounce
+popSpring = { damping = 1.0, stiffness = 900 }  # quick pop, no bounce: nothing was thrown
 glide = { damping = 0.95, stiffness = 750 }     # smooth, no visible bounce
 
-# Open: grow from 85% with a soft bounce while fading in (Hyprland: windowsIn popin 87%).
+# Open: grow from 90% while fading in (Hyprland: windowsIn popin 87%).
 [animation.windows_in]
 style = "popin"
-scale = 0.85
+scale = 0.9
 curve = "popSpring"
 
-# Close: shrink toward 88% while fading out, quick and clean (Hyprland: windowsOut popin).
+# Close: back the way it came, but faster (Hyprland: windowsOut popin).
 [animation.windows_out]
 style = "popin"
-scale = 0.88
-curve = "smoothIn"
+scale = 0.9
+curve = "snap"
 duration_ms = 130
 
 # Bezier on purpose (not a spring): a released touchpad swipe keeps the finger's speed only
