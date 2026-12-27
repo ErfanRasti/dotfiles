@@ -1,7 +1,0 @@
-#!/usr/bin/env bash
-
-if pgrep -x rofi >/dev/null; then
-  pkill rofi
-else
-  ~/.config/rofi/emoji/run.sh
-fi

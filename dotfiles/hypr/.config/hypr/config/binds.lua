@@ -678,7 +678,7 @@ hl.bind(M .. "SHIFT + RETURN", wordbook, { description = "Copy text and open Wor
 ---------------------------------------------------------------------------
 hl.bind("ALT + SPACE", hl.dsp.exec_cmd("vicinae toggle"), { description = "Launcher" })
 hl.bind(M .. "V", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle_rofi_cliphist.sh"), { description = "Clipboard history" })
-hl.bind(M .. "PERIOD", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle_rofimoji.sh"), { description = "Emoji picker" })
+hl.bind(M .. "PERIOD", hl.dsp.exec_cmd("~/.config/rofi/emoji/run.sh"), { description = "Emoji picker" })
 hl.bind(M .. "N", hl.dsp.exec_cmd("swaync-client -t -sw"), { description = "Notifications" })
 hl.bind(M .. "ALT + W", toggle("waypaper", "waypaper"), { description = "Wallpaper picker" })
 hl.bind(M .. "ESCAPE", hl.dsp.exec_cmd("hyprlock"), { description = "Lock the screen" })

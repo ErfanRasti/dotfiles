@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Pressing the bind again closes it (any open rofi).
+pkill -x rofi && exit
 
 ## Define variables
 style="$HOME/.config/rofi/powermenu/style.rasi"

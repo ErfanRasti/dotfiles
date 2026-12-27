@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Pressing the bind again closes it (any open rofi).
+pkill -x rofi && exit
 
 style=~/.config/rofi/emoji/style.rasi
 
