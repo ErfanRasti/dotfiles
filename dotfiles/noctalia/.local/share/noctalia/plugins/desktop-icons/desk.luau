@@ -680,7 +680,9 @@ local confirm = nil
 local menu = nil -- { x, y, entries, hover, h, sub = { x, y, entries, hover, h, parent }, level }
 
 local lum = {}
-local fx = { cut = {} } -- feedback: fx.toast (a short message), fx.cut (keys of cut icons, drawn faded)
+-- Feedback: fx.toast (a short message), fx.cut (keys of cut icons, drawn faded), fx.settle
+-- (dropped icons gliding to their cells: { from = key -> { x, y }, startMs }).
+local fx = { cut = {} }
 local nodeCache = {} -- "c,r" -> { signature, node }, see grid()
 local wallpaper = nil
 
@@ -782,6 +784,18 @@ function fx.flash(text, glyph)
     end
   end)
   render()
+end
+
+-- The part of the way a dropped icon still has to glide, 1..0: a critically damped spring
+-- (no bounce) that settles in 300 ms.
+function fx.remaining()
+  local t = noctalia.nowMs() - fx.settle.startMs
+  return t < 300 and (1 + 0.021 * t) * math.exp(-0.021 * t) or 0
+end
+
+-- Top left corner of a cell.
+function fx.cellXY(c, r)
+  return OX + (c - 1) * CW, OY + (r - 1) * CH
 end
 
 local function toggleStack(it)
@@ -1595,9 +1609,9 @@ local function openSub(i)
     return
   end
   local h = menuHeight(en.sub)
-  local x = menu.x + MENU_W - PAD * 2
+  local x = menu.x + MENU_W -- beside it, not over it: glass on glass is hard to read
   if x + MENU_W > outW then
-    x = menu.x - MENU_W + PAD * 2
+    x = menu.x - MENU_W
   end
   local y = math.max(0, math.min(entryTop(menu, i) - PAD * 3, outH - h))
   menu.sub = { x = x, y = y, entries = en.sub, hover = nil, h = h, parent = i }
@@ -1735,6 +1749,7 @@ local function onMove(nx, ny)
           selectOnly(press.key)
         end
         drag = { keys = selectedKeys(), dx = 0, dy = 0 }
+        fx.settle = nil
       else
         local base = {}
         if ctrlDown then
@@ -1778,6 +1793,7 @@ local function dropTarget(key, moving)
   return nil
 end
 
+-- True if the icons went into what they were dropped on.
 local function drop(x, y, pr)
   local d = drag
   drag = nil
@@ -1802,7 +1818,7 @@ local function drop(x, y, pr)
         or tr("ui.toast.moved", { count = #paths, name = t.name }), t.kind == "trash" and "trash" or "folder")
       run(argv)
     end
-    return
+    return #paths > 0
   end
   if view.stacks then
     return -- stacks keep the desktop arranged
@@ -1843,7 +1859,18 @@ local function onUp(nx, ny)
     return
   end
   if drag then
-    drop(x, y, pr)
+    local from = {}
+    for _, k in ipairs(drag.keys) do
+      local p = pos[k]
+      if p then
+        local cx, cy = fx.cellXY(p[1], p[2])
+        from[k] = { cx + drag.dx, cy + drag.dy }
+      end
+    end
+    if not drop(x, y, pr) and noctalia.getSetting("shell.animation.enabled") ~= false then
+      fx.settle = { from = from, startMs = noctalia.nowMs() }
+      noctalia.setUpdateInterval(16)
+    end
   elseif band then
     band = nil
   elseif pr.key then
@@ -2207,7 +2234,7 @@ local function stackIcon(it)
   return ui.column({ width = ICON, height = ICON, minWidth = ICON, minHeight = ICON, padding = f,
     radius = math.floor(9 * S), fill = "surface/0.35", align = "center", justify = "center" }, {
     ui.column({ width = ICON - 2 * f, height = ICON - 2 * f, minHeight = ICON - 2 * f, padding = f,
-      radius = math.floor(7 * S), fill = "surface/0.6", align = "center", justify = "center" }, {
+      radius = math.floor(6 * S), fill = "surface/0.6", align = "center", justify = "center" }, {
       iconNode(it, inner),
     }),
   })
@@ -2243,7 +2270,9 @@ local function cell(it, c, r, ghost)
   if isSel then
     frame, border = "primary_container/0.25", "primary/0.55" -- frosted glass: umbriel blurs alpha >= 0.22
   elseif isFocus then
-    frame = "primary/0.7"
+    frame, border = "primary/0.12", "primary/0.8" -- a ring: lighter than a selection's glass
+  elseif press and press.key == it.key and not drag and not ghost then
+    fill = "on_surface/0.22"
   elseif hoverKey == it.key and not drag then
     fill = "on_surface/0.14"
   elseif it.stack then
@@ -2269,7 +2298,7 @@ local function cell(it, c, r, ghost)
     key = "cell" .. it.key .. (ghost and "-ghost" or ""),
     width = CW, minWidth = CW, height = CH, minHeight = CH,
     padding = PAD, radius = math.floor(12 * S), fill = frame, align = "stretch",
-    border = border, borderWidth = isSel and math.max(1, math.floor(1.5 * S)) or 0,
+    border = border, borderWidth = (isSel or isFocus) and math.max(1, math.floor(1.5 * S)) or 0,
     opacity = dragging and 0.35 or (ghost and 0.85 or (fx.cut[it.key] and 0.5 or 1)),
   }, {
     ui.column({ flexGrow = 1, padding = PAD, gap = math.floor(3 * S), radius = math.floor(10 * S),
@@ -2290,6 +2319,12 @@ end
 -- relayout (items, geometry) and a new wallpaper sample (name colours).
 
 local function grid()
+  -- Whether a menu covers the whole cell: its icon is left out, as it would show through
+  -- the glass unblurred (umbriel blurs what's behind this layer, not what's on it).
+  local function underMenu(m, c, r)
+    local x, y = fx.cellXY(c, r)
+    return x >= m.x and y >= m.y and x + CW <= m.x + MENU_W and y + CH <= m.y + m.h
+  end
   local rows = {}
   for r = 1, ROWS do
     local cells = {}
@@ -2299,10 +2334,17 @@ local function grid()
       if key and not byKey[key] then
         key = nil -- placed by a refresh that was cut short: blank until the next one
       end
+      if key and fx.settle and fx.settle.from[key] then
+        key = nil -- on its way here, drawn by overlay()
+      end
+      if key and menu and (underMenu(menu, c, r) or menu.sub and underMenu(menu.sub, c, r)) then
+        key = nil
+      end
       local sig
       if key then
         sig = not (rename and rename.key == key) and table.concat({ key, selection[key] and 1 or 0,
-          focusKey == key and 1 or 0, hoverKey == key and not drag and 1 or 0, drag and selection[key] and 1 or 0,
+          focusKey == key and 1 or 0, hoverKey == key and not drag and 1 or 0,
+          press and press.key == key and not drag and 1 or 0, drag and selection[key] and 1 or 0,
           view.expanded[key] and 1 or 0, fx.cut[key] and 1 or 0 }, "|") or nil
       else
         sig = id == moreAt and ("+" .. overflow) or ""
@@ -2344,18 +2386,20 @@ local function menuBox(m, active)
         mark = en.radio and "●" or "✓"
       end
       table.insert(rowsN, ui.row({ key = "m" .. i, height = MENU_ROW, minHeight = MENU_ROW, paddingH = PAD * 3,
-        radius = math.floor(7 * S), align = "center", gap = PAD * 2,
+        radius = math.floor(8 * S), align = "center", gap = PAD * 2,
         fill = hot and (active and "primary" or "on_surface/0.10") or CLEAR }, {
         ui.label({ text = mark, fontSize = FONT * 0.95, color = hot and active and "on_primary" or "primary",
           width = 12 * S, minWidth = 12 * S }),
         ui.label({ text = en.label, fontSize = FONT * 1.1, color = fg, flexGrow = 1 }),
         ui.label({ text = en.sub and "›" or (en.hint or ""), fontSize = FONT * (en.sub and 1.3 or 0.95),
-          color = hot and active and "on_primary" or "on_surface_variant" }),
+          color = hot and active and "on_primary" or (en.sub and "on_surface_variant" or "secondary") }),
       }))
     end
   end
   return ui.column({ width = MENU_W, minWidth = MENU_W, height = m.h, minHeight = m.h, padding = PAD * 3,
-    radius = math.floor(12 * S), fill = "surface/0.97", border = "outline_variant/0.6", borderWidth = 1,
+    radius = math.floor(8 * S) + PAD * 3, fill = "surface_container/0.8", -- around the rows' corners;
+    -- see-through for umbriel's blur, as noctalia's panels
+    border = "outline_variant/0.6", borderWidth = 1,
     align = "stretch" }, rowsN)
 end
 
@@ -2388,6 +2432,17 @@ local function overlay()
     end
   end
 
+  if fx.settle then
+    local left = fx.remaining()
+    for k, from in pairs(fx.settle.from) do
+      local p = pos[k]
+      if p and byKey[k] then
+        local x, y = fx.cellXY(p[1], p[2])
+        put(cell(byKey[k], p[1], p[2]), x + (from[1] - x) * left, y + (from[2] - y) * left, CH)
+      end
+    end
+  end
+
   if band and band.x1 then
     local x0, y0 = math.min(band.x0, band.x1), math.min(band.y0, band.y1)
     local bw, bh = math.abs(band.x1 - band.x0), math.abs(band.y1 - band.y0)
@@ -2395,15 +2450,16 @@ local function overlay()
       border = "primary/0.8", borderWidth = 1 }), x0, y0, bh)
   end
 
+  local pillH = math.floor(34 * S)
   local function pill(text, glyph)
     local kids = { ui.label({ text = text, fontSize = 12.5 * S, color = "on_surface" }) }
     if glyph then
-      table.insert(kids, 1, ui.glyph({ name = glyph, size = 14 * S, color = "primary" }))
+      table.insert(kids, 1, ui.glyph({ name = glyph, size = 14 * S, color = "tertiary" }))
     end
-    return ui.row({ fill = "surface/0.95", radius = math.floor(10 * S), paddingH = math.floor(12 * S),
+    return ui.row({ fill = "surface_container/0.95", border = "outline_variant/0.6", borderWidth = 1,
+      radius = pillH / 2, paddingH = math.floor(12 * S),
       paddingV = math.floor(6 * S), gap = math.floor(6 * S), align = "center" }, kids)
   end
-  local pillH = math.floor(34 * S)
   if fx.toast then
     put(ui.row({ width = outW, minWidth = outW, justify = "center" }, { pill(fx.toast.text, fx.toast.glyph) }),
       0, OY + ROWS * CH - pillH - 8 * S, pillH)
@@ -2452,7 +2508,7 @@ local function overlay()
     local function cap(t)
       return ui.row({ fill = "surface_container_highest", border = "outline_variant", borderWidth = 1,
         radius = math.floor(5 * S), paddingH = math.floor(6 * S), height = math.floor(19 * S), align = "center" }, {
-        ui.label({ text = t, fontSize = fs * 0.92, fontWeight = "semibold", color = "on_surface" }),
+        ui.label({ text = t, fontSize = fs * 0.92, fontWeight = "semibold", color = "secondary" }),
       })
     end
     local function keys(spec)
@@ -2471,7 +2527,7 @@ local function overlay()
     end
     local function section(sec)
       local rows = { ui.row({ height = headH, minHeight = headH, gap = math.floor(7 * S), align = "center" }, {
-        ui.glyph({ name = sec[2], size = fs * 1.3, color = "primary" }),
+        ui.glyph({ name = sec[2], size = fs * 1.3, color = "tertiary" }),
         ui.label({ text = sec[1], fontSize = fs * 1.05, fontWeight = "bold", color = "primary" }),
       }) }
       for i, r in ipairs(sec[3]) do
@@ -2508,9 +2564,9 @@ local function overlay()
     local hw = 2 * colW + math.floor(28 * S) + 2 * pad
     local hh = titleH + math.floor(12 * S) + bodyH + 2 * pad
     put(ui.column({ width = hw, minWidth = hw, height = hh, minHeight = hh, padding = pad, gap = math.floor(6 * S),
-      radius = math.floor(16 * S), fill = "surface/0.8", border = "outline_variant/0.6", borderWidth = 1 }, {
+      radius = math.floor(16 * S), fill = "surface_container/0.8", border = "outline_variant/0.6", borderWidth = 1 }, {
       ui.row({ height = titleH, minHeight = titleH, gap = math.floor(9 * S), align = "center" }, {
-        ui.glyph({ name = "keyboard", size = fs * 1.7, color = "primary" }),
+        ui.glyph({ name = "keyboard", size = fs * 1.7, color = "tertiary" }),
         ui.label({ text = "Desktop shortcuts", fontSize = fs * 1.4, fontWeight = "bold", color = "on_surface" }),
         ui.spacer({ flexGrow = 1 }),
         ui.label({ text = "press any key to close", fontSize = fs * 0.9, color = "on_surface_variant" }),
@@ -2617,6 +2673,15 @@ function update()
     end
     noctalia.setUpdateInterval(geometryReady and 2000 or 250)
     return
+  end
+  if fx.settle then
+    if fx.remaining() == 0 then
+      fx.settle = nil
+    end
+    render()
+    if fx.settle then
+      return -- still at the 16 ms interval onUp() set
+    end
   end
   if ticks == 0 then
     keepUnderWidgets() -- again, once noctalia has settled
