@@ -10,6 +10,12 @@ vrr = "fullscreen"      # "always" makes this panel flicker and pulse its bright
 position = [0, 0]
 focus_at_startup = true
 
+# ASUS ScreenPad (the display in the touchpad), centred below the laptop panel.
+# A virtual output that scripts/toggle_screenpad.sh creates and copies to the panel.
+[output.ScreenPad]
+scale = 2.0
+position = [288, 864]
+
 # Remove the laptop panel from the desktop while the lid is closed.
 # [events]
 # lid_close = "umbriel msg output-disable eDP-1"

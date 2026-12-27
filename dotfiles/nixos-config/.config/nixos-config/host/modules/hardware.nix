@@ -11,6 +11,11 @@
   # Identify with: lsusb | grep "Intel Corp. Bluetooth"
   services.udev.extraRules = lib.concatStringsSep "\n" [
     ''SUBSYSTEM=="usb", ATTR{idVendor}=="8087", ATTR{idProduct}=="0aaa", ATTR{authorized}="0"''
+
+    # ASUS ScreenPad (the display in the touchpad). asus_wmi already drives it, but only
+    # root may switch its power. Let the video group do it, for the touchpad key
+    # (umbriel/scripts/toggle_screenpad.sh).
+    ''ACTION=="add", SUBSYSTEM=="backlight", KERNEL=="asus_screenpad", RUN+="${pkgs.coreutils}/bin/chgrp video %S%p/bl_power", RUN+="${pkgs.coreutils}/bin/chmod g+w %S%p/bl_power"''
   ];
 
   # Bluetooth firmware for TP-LINK Bluetooth dongle (RTL8761B/BU)

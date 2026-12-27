@@ -220,6 +220,8 @@ in
 
     # Clipboard managers
     wtype
+    wev # shows the name of a pressed key
+    wf-recorder # for umbriel/scripts/toggle_screenpad.sh
 
     # Network & Proxy
     v2rayn

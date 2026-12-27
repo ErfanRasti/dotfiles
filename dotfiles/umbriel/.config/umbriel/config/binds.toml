@@ -83,6 +83,7 @@
 "Mod+R" = { action = "spawn ~/.config/umbriel/scripts/reload_config.sh", repeat = false }
 "Mod+Shift+Q" = { action = "session-quit", repeat = false }
 "Mod+Shift+P" = { action = "dpms-off", repeat = false }
+"XF86TouchpadToggle" = { action = "spawn ~/.config/umbriel/scripts/toggle_screenpad.sh", repeat = false } # ScreenPad (touchpad display) on/off
 # Escape hatch so a buggy app can't hold shortcuts hostage.
 "Mod+Ctrl+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 
