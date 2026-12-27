@@ -11,8 +11,6 @@ mesg="Using '$(xdg-settings get default-web-browser)' as web browser"
 list_col='3'
 list_row='2'
 
-efonts="CaskaydiaCove Mono Nerd Font Propo 28"
-
 # Options
 option_1=""
 option_2=""
@@ -25,7 +23,6 @@ option_6=""
 rofi_cmd() {
   rofi -theme-str "listview {columns: $list_col; lines: $list_row;}" \
     -theme-str 'textbox-prompt-colon {str: "";}' \
-    -theme-str "element-text {font: \"$efonts\";}" \
     -dmenu \
     -p "$prompt" \
     -mesg "$mesg" \
