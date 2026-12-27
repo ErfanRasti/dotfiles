@@ -64,8 +64,8 @@ title_align = "center" # centered title
 
 # ---------------------------------------------------------------- animations
 # Hyprland-style motion using umbriel's built-in styles (popin / slide) driven by
-# Hyprland's bezier curves. No animation `effect` is set on purpose: an effect replaces
-# the built-in style, so popin/slide would be lost.
+# Hyprland's bezier curves. Windows get no animation `effect` on purpose: it replaces the
+# built-in style, so popin/slide would be lost.
 # Curves: a name from [animation.beziers]/[animation.springs], "x1,y1,x2,y2", or
 # "spring:<damping>,<stiffness>" (damping < 1 overshoots).
 [animation]
@@ -140,6 +140,12 @@ duration_ms = 260
 [animation.windows_opacity]
 curve = "easeOutQuint"
 duration_ms = 210
+
+# Layer surfaces have no built-in style. Off by default; the effect only animates rofi.
+[animation.layers]
+enabled = true
+effect = "rofi_pop"
+duration_ms = 200
 
 [animation.dialogs]
 curve = "easeOutQuint"

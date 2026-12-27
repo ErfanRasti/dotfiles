@@ -1,0 +1,6 @@
+# Opens and closes rofi with a pop: it grows from 90% while fading in, and back on close.
+# Selected in [animation.layers] (config/appearance.toml). umbriel can't limit that to one
+# app, so the shader picks rofi by its shape and leaves the other layers as they were.
+[effects.preset.rofi_pop]
+kind = "animation"
+shader = "shader.glsl"

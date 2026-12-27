@@ -23,6 +23,7 @@ files = [
   # Custom effects (paths are relative to this file)
   "effects/glass/effect.toml",
   "effects/spotify_wave/effect.toml",
+  "effects/rofi_pop/effect.toml",
   "config/glass.toml",
 ]
 
