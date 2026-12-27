@@ -1,24 +1,24 @@
 @import "colors.css";
 
 window#osd {
-  border-radius: 10px;
-  border: 2px solid @outline;
-  background: alpha(@surface_container_low, 0.4);
+  border-radius: 999px;
+  border: 1px solid @outline_variant;
+  background: alpha(@surface_container, 0.8);
 }
 
 window#osd #container {
-  margin: 6px;
+  margin: 6px 14px;
   padding: 2px;
   background: transparent;
 }
 
 window#osd image {
   -gtk-icon-transform: scale(0.7);
+  color: @tertiary;
 }
 
-window#osd image,
 window#osd label {
-  color: @primary;
+  color: @secondary;
 }
 
 window#osd progressbar:disabled,
@@ -37,7 +37,7 @@ window#osd trough {
   min-height: inherit;
   border-radius: inherit;
   border: none;
-  background: alpha(@primary_container, 0.5);
+  background: alpha(@on_surface, 0.16);
 }
 
 window#osd progress {
