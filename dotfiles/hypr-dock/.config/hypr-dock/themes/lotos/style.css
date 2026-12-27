@@ -4,7 +4,7 @@ window {
 
 #app {
   background-color: rgba(42, 41, 49, 0.473);
-  border-radius: 12px;
+  border-radius: 17px; /* the buttons' 12px + the 5px padding */
   padding: 5px;
 }
 
@@ -33,13 +33,11 @@ menuitem {
 
 #pv-item {
   background-color: rgba(42, 41, 49, 0.473);
-  transition: all .2s ease-out;
+  transition: background-color .15s ease-out;
   border-radius: 5px;
   border: 1px solid rgba(255, 255, 255, 0.062);
 }
 
 #pv-item.hover {
   background-color: rgba(67, 66, 75, 0.301);
-
-
 }
