@@ -1319,16 +1319,17 @@ do
   local hadWindow, overview, panel, deskKeys, deskHad, grabbing = true, false, false, false, false, false
   -- A grab cut short by the layer being re-created (outputs changed, as at a lock or
   -- screen off) never switches back, and an "exclusive" desk keeps the keyboard from
-  -- every window. Start, and recover, as "on_demand".
-  noctalia.layer.configure("desk", { keyboard = "on_demand" })
-  local function grab()
-    grabbing = true
-    noctalia.layer.configure("desk", { keyboard = "exclusive" })
-    noctalia.runAsync({ "sleep", "0.15" }, function()
-      grabbing = false
-      noctalia.layer.configure("desk", { keyboard = "on_demand" })
-    end)
+  -- every window. Start, and recover, as "none": umbriel focuses an "on_demand" layer
+  -- as it appears, over an open window. Clicks need "on_demand", set once it is shown.
+  local function keyboard(mode)
+    noctalia.layer.configure("desk", { keyboard = mode })
   end
+  keyboard("none")
+  noctalia.runAsync({ "sleep", "0.5" }, function()
+    if not grabbing then
+      keyboard("on_demand")
+    end
+  end)
   -- Whether the workspace shown on this output holds a window, from umbriel's window
   -- list (JSON: an event line or `umbriel windows --json`). "visible" is true for
   -- every window of a shown workspace, scrolled off screen included, and false on
@@ -1348,6 +1349,20 @@ do
       end
     end
     return false
+  end
+  local function grab()
+    local had = hadWindow
+    grabbing = true
+    keyboard("exclusive")
+    noctalia.runAsync({ "sh", "-c", "sleep 0.15; exec umbriel windows --json" }, function(res)
+      grabbing = false
+      -- A window showed up meanwhile (a quick switch through an empty workspace, an app
+      -- opening): "none" makes umbriel give it the keys back.
+      if not had and hasWindows(res.stdout or "") then
+        keyboard("none")
+      end
+      keyboard("on_demand")
+    end)
   end
   onFocus = function(json, closed)
     local windows = hasWindows(json)
@@ -1378,9 +1393,6 @@ do
       for _, l in ipairs(ev.data) do
         if l.namespace == "noctalia-plugin:dotfiles/desktop-icons:desk" then
           desk = l.focused == true
-          if l.keyboard_interactivity == "exclusive" and not grabbing then
-            noctalia.layer.configure("desk", { keyboard = "on_demand" }) -- a lost grab, see above
-          end
         elseif l.focused or l.keyboard_interactivity == "exclusive" then -- rofi: exclusive before mapped
           open = true
         end
