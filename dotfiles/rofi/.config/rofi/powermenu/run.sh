@@ -21,9 +21,9 @@ shutdown=''
 yes=''
 no=''
 
-# Rofi CMD
+# Rofi CMD (-u 5: shut down in the red of a muted microphone)
 rofi_cmd() {
-  rofi -dmenu \
+  rofi -dmenu -u 5 \
     -p " $USER@$host" \
     -mesg $'󰍂 Last Login: '"$lastlogin"$'\n Uptime: '"$uptime" \
     -theme "${style}"
@@ -38,11 +38,7 @@ run_rofi() {
 confirm_cmd() {
   local action=$1
   local icon=$2
-  rofi -theme-str 'window {location: center; anchor: center; fullscreen: false; width: 400px;}' \
-    -theme-str 'mainbox {children: [ "message", "listview" ];}' \
-    -theme-str 'listview {columns: 2; lines: 1;}' \
-    -theme-str 'element-text {horizontal-align: 0.5;}' \
-    -theme-str 'textbox {horizontal-align: 0.5;}' \
+  rofi -theme-str 'mainbox {children: [ "message", "listview" ];} listview {columns: 2; lines: 1;} textbox {text-color: @on-surface;}' \
     -dmenu \
     -p 'Confirmation' \
     -mesg "${icon} Are you sure you want to ${action}?" \

@@ -21,11 +21,11 @@ shutdown=""
 yes=''
 no=''
 
-# Rofi CMD
+# Rofi CMD (-u 5: shut down in the red of a muted microphone)
 rofi_cmd() {
   rofi -theme-str "listview {columns: $list_col; lines: $list_row;}" \
     -theme-str 'textbox-prompt-colon {str: "";}' \
-    -dmenu \
+    -dmenu -u 5 \
     -p "$prompt" \
     -mesg "$mesg" \
     -markup-rows \
@@ -42,11 +42,7 @@ confirm_cmd() {
   local action=$1
   local icon=$2
 
-  rofi -theme-str 'window {location: center; anchor: center; fullscreen: false; width: 400px;}' \
-    -theme-str 'mainbox {orientation: vertical; children: [ "message", "listview" ];}' \
-    -theme-str 'listview {columns: 2; lines: 1;}' \
-    -theme-str 'element-text {horizontal-align: 0.5;}' \
-    -theme-str 'textbox {horizontal-align: 0.5;}' \
+  rofi -theme-str 'window {width: 400px;} mainbox {children: [ "message", "listview" ];} listview {columns: 2;} textbox {text-color: @on-surface;}' \
     -dmenu \
     -p 'Confirmation' \
     -mesg "${icon} Are you sure you want to ${action}?" \
