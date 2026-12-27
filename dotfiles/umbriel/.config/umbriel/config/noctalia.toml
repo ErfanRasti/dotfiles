@@ -73,12 +73,7 @@ match.namespace = "^noctalia-plugin:dotfiles/desktop-icons:desk$"
 blur = true
 blur_ignore_alpha = 0.22
 
-# Noctalia settings window & umbriel share picker float.
-[[window_rule]]
-match.app_id = "^dev.noctalia.Noctalia$"
-default_floating = true
-default_floating_size_px = { width = 1020, height = 900 }
-
+# Umbriel share picker floats.
 [[window_rule]]
 match.app_id = "^dev.noctalia.UmbrielSharePicker$"
 default_floating = true

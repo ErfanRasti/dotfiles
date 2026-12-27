@@ -107,12 +107,3 @@ hl.layer_rule({
 	blur = true,
 	ignore_alpha = 0.22,
 })
-
--- Noctalia's settings window floats, like on umbriel
-hl.window_rule({
-	name = "noctalia-settings",
-	match = { class = "^(dev.noctalia.Noctalia)$" },
-	float = true,
-	center = true,
-	size = "1020 900",
-})
