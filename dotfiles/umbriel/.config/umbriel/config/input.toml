@@ -60,5 +60,6 @@ theme = "Bibata-Modern-Classic"
 size = 20
 # hide_when_typing = true
 # hide_timeout_ms = 1000
-# Warp the cursor to newly focused windows.
-# follows_focus = true
+# Move the pointer to the window focused from the keyboard. Workspace switches act on the
+# pointer's output, so this keeps them on the output of the focused window.
+follows_focus = true
