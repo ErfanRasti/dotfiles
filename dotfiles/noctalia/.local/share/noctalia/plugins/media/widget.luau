@@ -12,7 +12,8 @@ local ADVANCE = 9 -- a character's width, at least: it only times the slide
 local BAR = 8 -- a bar's full height
 local SPEEDS = { 0.007, 0.0095, 0.0055 } -- radians per ms, one per bar
 local TURN = 0.036 -- degrees per ms of the song: a turn every 10 s
-local EASE = 0.25 -- part of the way left that each frame slides
+-- Part of the way left that each frame slides; all of it with animations off.
+local EASE = noctalia.getSetting("shell.animation.enabled") ~= false and 0.25 or 1
 -- Between updates: sliding, playing (frame_ms), else a poll, as plugins aren't told when a
 -- song starts.
 local SLIDE_MS = 16
@@ -82,7 +83,7 @@ local function draw(title, playing, angle)
   local kids = { ui.row({ width = ART, minWidth = ART, height = ART, clip = true, align = "center" }, art) }
   local w = nil -- nil: as wide as it needs
   if out > 0 then
-    kids[2] = ui.label({ text = title, maxLines = 1, maxWidth = TITLE_WIDTH })
+    kids[2] = ui.label({ text = title, maxLines = 1, maxWidth = TITLE_WIDTH, opacity = out })
     if out < 1 then
       w = ART + out * (GAP + math.min(TITLE_WIDTH, (utf8.len(title) or #title) * ADVANCE))
     end

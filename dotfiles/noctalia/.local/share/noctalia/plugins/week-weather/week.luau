@@ -25,6 +25,8 @@ local hours = noctalia.getConfig("hours")
 
 local FG = "on_surface"
 local DIM = "on_surface_variant"
+local ICON = "tertiary"
+local NOW = "primary" -- marks now and today
 
 local snapshot = nil
 local cacheMtime = -1
@@ -131,7 +133,7 @@ local TIME_ROW, DATE_ROW = 44, 20
 local function card()
   local left = {
     ui.row({ height = TIME_ROW, align = "center" }, { bold(os.date("%H:%M"), 36) }),
-    ui.row({ height = DATE_ROW, align = "center" }, { text(os.date("%a, %b ") .. tonumber(os.date("%d")), 13) }),
+    ui.row({ height = DATE_ROW, align = "center" }, { text(os.date("%a, %b ") .. tonumber(os.date("%d")), 13, DIM) }),
   }
   local right = {}
   if snapshot then
@@ -139,12 +141,12 @@ local function card()
     local today = snapshot.forecast_days[todayIndex()]
     right = {
       ui.row({ height = TIME_ROW, gap = 8, align = "center" }, {
-        ui.glyph({ name = glyphFor(now.weather_code, now.is_day), size = 30, color = FG }),
+        ui.glyph({ name = glyphFor(now.weather_code, now.is_day), size = 30, color = ICON }),
         bold(temp(now.temperature_c), 36),
       }),
       ui.row({ height = DATE_ROW, align = "center" }, {
         text((WMO[now.weather_code] or UNKNOWN)[1] .. " · "
-          .. temp(today.temperature_min_c) .. "/" .. temp(today.temperature_max_c), 13),
+          .. temp(today.temperature_min_c) .. "/" .. temp(today.temperature_max_c), 13, DIM),
       }),
     }
   end
@@ -193,7 +195,7 @@ local function hourStrip()
   for i = first, math.min(#list, first + hours - 1) do
     local now = i == first
     table.insert(cols, ui.column({ key = "h" .. i, gap = 2, align = "center", width = w }, {
-      text(now and noctalia.tr("ui.now") or string.sub(list[i].time_iso, 12, 13), 11, DIM),
+      text(now and noctalia.tr("ui.now") or string.sub(list[i].time_iso, 12, 13), 11, now and NOW or DIM),
       bold(temp(now and snapshot.current.temperature_c or list[i].temperature_c), 13),
     }))
   end
@@ -215,8 +217,8 @@ local function dayRows()
       or os.date("%a", os.time({ year = tonumber(day.date_iso:sub(1, 4)), month = tonumber(day.date_iso:sub(6, 7)),
         day = tonumber(day.date_iso:sub(9, 10)), hour = 12 }))
     table.insert(rows, ui.row({ key = "d" .. i, gap = 6, align = "center", height = 18 }, {
-      cell(44, "start", text(name, 12)),
-      cell(16, "center", ui.glyph({ name = glyphFor(day.weather_code), size = 14, color = DIM })),
+      cell(44, "start", text(name, 12, i == first and NOW or FG)),
+      cell(16, "center", ui.glyph({ name = glyphFor(day.weather_code), size = 14, color = ICON })),
       ui.spacer({ flexGrow = 1 }),
       temps(text(temp(day.temperature_min_c), 12, DIM), bold(temp(average(day)), 12), text(temp(day.temperature_max_c), 12)),
     }))

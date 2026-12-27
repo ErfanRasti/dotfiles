@@ -27,8 +27,9 @@ local LOCATION_HOLD_MS = 3000
 -- open and shut, and how wide (logical px) the name may get before it is cut. The
 -- bar font is monospace: LABEL_ADVANCE px a character.
 local LABEL_MS = 3500
-local LABEL_IN_MS = 280
-local LABEL_OUT_MS = 320
+local ANIMATE = noctalia.getSetting("shell.animation.enabled") ~= false
+local LABEL_IN_MS = ANIMATE and 280 or 0
+local LABEL_OUT_MS = ANIMATE and 320 or 0
 local LABEL_WIDTH = 120
 local LABEL_FONT = 11
 local LABEL_ADVANCE = LABEL_FONT * 0.6
@@ -63,7 +64,8 @@ local locationApps = {}
 -- each pops once. A browser's name is its tab as it was when it started: a window's
 -- title follows whatever tab is active, so it's read once.
 local named = { screen = {}, camera = {}, mic = {}, audio = {}, location = {} }
--- Per kind, the name its dot is showing: { text, width, startMs }.
+-- Per kind, the name its dot is showing: { text, width, startMs, from }. `from` is how far
+-- it was already out when it started, so a new name slides on from there.
 local pops = {}
 local lastProbeMs = nil
 local drawnKey = nil
@@ -127,7 +129,14 @@ local function tooltip()
   return #lines > 0 and table.concat(lines, "\n") or noctalia.tr("ui.idle")
 end
 
--- How far a kind's name is out, 0..1 (eased), or nil once it's back in.
+-- How much wider than the round dot a pill is with its name out: gap, name, and a right
+-- edge as wide as the dot's own padding.
+local function pillExtra(pop)
+  return LABEL_GAP + pop.width + (DOT - GLYPH) / 2
+end
+
+-- How far a kind's name is out, 0..1 (eased; above 1 while it shrinks from a longer name),
+-- or nil once it's back in.
 local function progress(key, now)
   local pop = pops[key]
   if not pop then
@@ -140,7 +149,7 @@ local function progress(key, now)
   end
   if t < LABEL_IN_MS then
     local x = 1 - t / LABEL_IN_MS
-    return 1 - x * x * x -- ease-out cubic
+    return pop.from + (1 - pop.from) * (1 - x * x * x) -- ease-out cubic
   end
   local left = LABEL_MS - t
   if left < LABEL_OUT_MS then
@@ -163,9 +172,7 @@ local function draw()
       local fill, ink = INACTIVE_FILL, INACTIVE_INK
       local p = on and not vertical and progress(kind.key, now)
       local pop = p and pops[kind.key]
-      -- How much wider than the round dot the pill is: gap, name, and a right edge
-      -- as wide as the dot's own padding, all scaled by the slide.
-      local extra = pop and math.floor(p * (LABEL_GAP + pop.width + (DOT - GLYPH) / 2) + 0.5) or 0
+      local extra = pop and math.floor(p * pillExtra(pop) + 0.5) or 0
       if on then
         fill, ink = colorsFor(kind)
       end
@@ -192,7 +199,7 @@ local function draw()
     local pop = s[4]
     if pop then
       kids[2] = ui.label({ text = pop.text, fontSize = LABEL_FONT, fontWeight = "semibold", color = s[3],
-        opacity = s[5], maxLines = 1, minWidth = pop.width, maxWidth = pop.width })
+        opacity = math.min(1, s[5]), maxLines = 1, minWidth = pop.width, maxWidth = pop.width })
     end
     local w = DOT + s[6]
     dots[i] = ui.row({
@@ -258,8 +265,13 @@ local function probe()
         end
         if #fresh > 0 then
           local text = table.concat(fresh, ", ")
-          pops[k] = { text = text, startMs = now,
+          local pop = { text = text, startMs = now, from = 0,
             width = math.min(LABEL_WIDTH, math.ceil((utf8.len(text) or #text) * LABEL_ADVANCE)) }
+          local shown = progress(k, now)
+          if shown then
+            pop.from = shown * pillExtra(pops[k]) / pillExtra(pop)
+          end
+          pops[k] = pop
           noctalia.setUpdateInterval(FRAME_MS) -- slide from the next frame, not the next poll
         end
       end

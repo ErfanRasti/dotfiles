@@ -5,7 +5,8 @@
 --
 --   (bluetooth)   ->   (bluetooth) (pods) 80% (case) 55% (keyboard) 90%
 --
--- A bolt follows a level that's charging; the level is red at low_level or below.
+-- A bolt follows a level that's charging. A level is a reading, so it's in the secondary
+-- colour like the bar's others, and red at low_level or below.
 --
 -- Part of the dotfiles, under the repo's GPL-3.0 license (LICENSE at the repo root).
 
@@ -19,7 +20,8 @@ local NAME_MS = 1800 -- of which it shows the name, before the battery
 local AWAY_MS = 600000
 local FRAME_MS = 16
 local IDLE_MS = 3600000 -- nothing to do until hovered or told of a change
-local EASE = 0.25 -- part of the way left that each frame slides
+-- Part of the way left that each frame slides; all of it with animations off.
+local EASE = noctalia.getSetting("shell.animation.enabled") ~= false and 0.25 or 1
 local GAP = 4
 local GLYPH = 16
 local BOLT = 11
@@ -50,7 +52,7 @@ local function content()
     local color = low and "error" or nil -- nil: the bar's own colour
     local text = part and devices.percent(part) or name
     add(ui.glyph({ name = glyph, size = GLYPH, color = color }), GLYPH)
-    add(ui.label({ text = text, color = color, maxLines = 1, maxWidth = NAME_WIDTH }),
+    add(ui.label({ text = text, color = color or part and "secondary", maxLines = 1, maxWidth = NAME_WIDTH }),
       math.min(NAME_WIDTH, (utf8.len(text) or #text) * ADVANCE))
     if part and part[2] then
       add(ui.glyph({ name = "bolt", size = BOLT }), BOLT)
@@ -68,17 +70,18 @@ local function content()
   return kids, width
 end
 
-local function draw(kids, sliding)
+-- `width` is what the kids take when they are all out: they fade in on the way there.
+local function draw(kids, width, sliding)
   barWidget.setVisible(bt.power ~= nil) -- nil: no adapter
   local icon = not bt.power and "bluetooth-off" or #bt.devices > 0 and "bluetooth-connected" or "bluetooth"
-  if out == 0 then
-    kids = {}
-  end
-  table.insert(kids, 1, ui.glyph({ name = icon, size = GLYPH }))
   local vertical = barWidget.isVertical()
+  local lane = vertical and ui.column or ui.row
+  local all = { ui.glyph({ name = icon, size = GLYPH }) }
+  if out > 0 and #kids > 0 then
+    all[2] = lane({ gap = GAP, align = "center", opacity = math.min(1, out / width) }, kids)
+  end
   local w = sliding and not vertical and GLYPH + out or nil -- nil: as wide as it needs
-  barWidget.render((vertical and ui.column or ui.row)(
-    { gap = GAP, align = "center", clip = true, width = w, minWidth = w }, kids))
+  barWidget.render(lane({ gap = GAP, align = "center", clip = true, width = w, minWidth = w }, all))
 end
 
 -- One step of the slide, then sleeps until the next: a frame, or the end of the name or
@@ -100,7 +103,7 @@ local function step(changed)
     end
   end
   if changed then
-    draw(kids, out ~= target)
+    draw(kids, width, out ~= target)
   end
   noctalia.setUpdateInterval(out ~= target and FRAME_MS or naming and nameLeft or left > 0 and left or IDLE_MS)
 end
