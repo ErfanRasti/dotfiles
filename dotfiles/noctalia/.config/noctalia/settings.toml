@@ -103,7 +103,11 @@ opacity = 0.6
 padding = 4.0
 
 [brightness]
-sync_all_monitors = true
+sync_all_monitors = false # true copies every brightness change to all screens, ScreenPad included
+
+# ASUS ScreenPad: a virtual output (umbriel/scripts/toggle_screenpad.sh), so its backlight isn't found by itself.
+[brightness.monitor.ScreenPad]
+backlight_device = "asus_screenpad"
 
 [calendar]
 enabled = true

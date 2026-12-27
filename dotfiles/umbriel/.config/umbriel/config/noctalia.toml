@@ -29,6 +29,9 @@
 # Alt+Shift: 1% steps
 "Alt+Shift+XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up 1", allow_when_locked = true }
 "Alt+Shift+XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down 1", allow_when_locked = true }
+# Shift: ScreenPad (mapped to its backlight in noctalia's settings.toml)
+"Shift+XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up ScreenPad", allow_when_locked = true }
+"Shift+XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down ScreenPad", allow_when_locked = true }
 
 # Panels & plugins
 "Mod+N" = { action = "spawn noctalia msg panel-toggle control-center notifications", repeat = false }
