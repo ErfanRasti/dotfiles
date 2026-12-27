@@ -13,6 +13,7 @@ background_opacity = 0.5
 auto_hide_reserve_space = true # only acts while auto_hide is on
 # position = "bottom"
 capsule = true
+capsule_border = "outline_variant" # hairline on the edge of each capsule; groups set their own
 capsule_opacity = 0.6
 capsule_padding = 4.0
 capsule_thickness = 0.85
@@ -23,7 +24,7 @@ center = [
   # "audio_visualizer",
   "power_profile",
 ]
-color = "primary"
+color = "tertiary" # text; the accents are set per widget below, by role
 contact_shadow = true
 end = [
   "tray",
@@ -48,6 +49,7 @@ thickness = 28
 widget_spacing = 2
 
 [[bar.default.capsule_group]]
+border = "outline_variant"
 enabled = true
 fill = "surface_container"
 id = "g1"
@@ -56,6 +58,7 @@ opacity = 0.6
 padding = 4.0
 
 [[bar.default.capsule_group]]
+border = "outline_variant"
 enabled = true
 fill = "surface_container"
 id = "g2"
@@ -64,6 +67,7 @@ opacity = 0.6
 padding = 4.0
 
 [[bar.default.capsule_group]]
+border = "outline_variant"
 enabled = true
 fill = "surface_container"
 id = "g4"
@@ -72,6 +76,7 @@ opacity = 0.6
 padding = 4.0
 
 [[bar.default.capsule_group]]
+border = "outline_variant"
 enabled = true
 fill = "surface_container"
 id = "g5"
@@ -80,6 +85,7 @@ opacity = 0.6
 padding = 4.0
 
 [[bar.default.capsule_group]]
+border = "outline_variant"
 enabled = true
 fill = "surface_container"
 id = "g6"
@@ -88,6 +94,7 @@ opacity = 0.6
 padding = 5.0
 
 [[bar.default.capsule_group]]
+border = "outline_variant"
 enabled = true
 fill = "surface_container"
 id = "g7"
@@ -355,7 +362,7 @@ album_art_background = true
 background = true
 background_color = "surface"
 background_opacity = 0.92
-background_radius = 20
+background_radius = 16
 hide_when_no_media = true
 layout = "horizontal"
 shadow = false
@@ -429,7 +436,7 @@ type = "clock"
 background = false
 center_text = true
 clock_style = "digital"
-color = "on_surface"
+color = "primary"
 format = "{:%H:%M}"
 shadow = false
 
@@ -447,7 +454,7 @@ type = "clock"
 background = false
 center_text = true
 clock_style = "digital"
-color = "on_surface"
+color = "primary"
 format = "{:%a,  %b  %d}"
 shadow = false
 
@@ -648,12 +655,12 @@ force = true
 enabled = true
 
 [notification]
-background_opacity = 0.7
+background_opacity = 0.8
 position = "bottom_right"
 layer = "overlay"
 
 [osd]
-background_opacity = 0.6
+background_opacity = 0.8
 
 [plugins]
 enabled = [
@@ -772,6 +779,23 @@ transition_on_startup = true
 [wallpaper.automation]
 recursive = true
 
+# Colors by role, as in the matugen templates (btop, yazi, television, ...): primary for
+# titles, secondary for readings, tertiary (icon_color above) for icons and other text.
+[widget.cpu]
+color = "secondary"
+
+[widget.temp]
+color = "secondary"
+
+[widget.ram]
+color = "secondary"
+
+[widget.keyboard_layout]
+color = "secondary"
+
+[widget.session]
+icon_color = "primary"
+
 [widget.active_window]
 max_length = 120
 min_length = 0
@@ -779,6 +803,7 @@ title_scroll = "on_hover"
 
 # peek: show only the glyph and reveal the value on hover.
 [widget.battery]
+color = "primary"
 display_mode = "graphic"
 peek = true
 
@@ -788,9 +813,11 @@ peek = true
 type = "dotfiles/bluetooth:bluetooth"
 
 [widget.clock]
+color = "primary"
 format = "%H:%M:%S | %a, %b %d"
 
 [widget.input_volume]
+color = "secondary"
 show_label = true
 hide_label_when_muted = true
 peek = true
@@ -805,9 +832,9 @@ hide_when_off = true
 # bars bouncing on it while music plays; the title slides out on hover.
 [widget.media]
 type = "dotfiles/media:media"
-show_bars = true # bouncing bars on the cover
-rotate_cover = true # with both off, nothing moves and it costs the least
-frame_ms = 125 # between two frames: lower is smoother, higher uses less CPU
+show_bars = true              # bouncing bars on the cover
+rotate_cover = true           # with both off, nothing moves and it costs the least
+frame_ms = 125                # between two frames: lower is smoother, higher uses less CPU
 
 # show_label + peek: icon only, the Wi-Fi name (SSID) shows on hover.
 [widget.network]
@@ -815,6 +842,7 @@ show_label = true
 peek = true
 
 [widget.output_volume]
+color = "secondary"
 show_label = true
 hide_label_when_muted = true
 peek = true
@@ -830,7 +858,7 @@ hide_inactive = true
 [widget.spacer_2]
 length = 10
 type = "spacer"
-expand = true # stretch to share the lane's free space (trial)
+expand = true   # stretch to share the lane's free space (trial)
 
 [widget.spacer_4]
 length = 5
@@ -846,6 +874,7 @@ match_adjacent_spacing = true
 peek = true
 
 [widget.weather]
+color = "secondary"
 peek = true
 
 [widget.workspaces]
@@ -865,6 +894,7 @@ show_workspace_label = true
 show_active_indicator = true
 
 [widget.control-center]
+icon_color = "primary"
 glyph = "snowflake"
 
 [control_center.calendar]
