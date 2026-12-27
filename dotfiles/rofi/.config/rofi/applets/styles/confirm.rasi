@@ -8,32 +8,21 @@
 
 window {
     width:                      440px;
-    border-radius:              28px;
 }
 
 mainbox {
     children:                   [ "message", "listview" ];
     padding:                    28px 24px 24px 24px;
     spacing:                    24px;
-    background-color:           @surface-container;
-}
-
-message {
-    padding:                    0px;
-    background-color:           transparent;
 }
 
 textbox {
     font:                       @font-regular;
     text-color:                 @on-surface;
-    horizontal-align:           0.5;
 }
 
 listview {
     columns:                    2;
-    lines:                      1;
-    spacing:                    12px;
-    fixed-columns:              true;
     dynamic:                    false;
 }
 
@@ -44,13 +33,12 @@ element {
 
 element-text {
     font:                       @font-big;
-    horizontal-align:           0.5;
 }
 
 /* Cancel */
 element normal.normal,
 element alternate.normal {
-    background-color:           @surface-container-highest;
+    background-color:           @fill-strong;
     text-color:                 @on-surface;
 }
 element selected.normal {

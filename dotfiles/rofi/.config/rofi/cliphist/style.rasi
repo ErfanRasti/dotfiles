@@ -1,9 +1,7 @@
 /*****----- Global Properties -----*****/
 @import "~/.config/rofi/settings/icon.rasi"
 @import "~/.config/rofi/settings/vim-keybindings.rasi"
-@import "~/.config/rofi/settings/font.rasi"
-@import "~/.config/rofi/settings/colors.rasi"
-@import "~/.config/rofi/settings/mouse-options.rasi"
+@import "~/.config/rofi/settings/design.rasi"
 
 /*****----- Configuration -----*****/
 configuration {
@@ -12,194 +10,27 @@ configuration {
     modes: " clipboard:~/.config/rofi/cliphist/run.sh c,󰗨 delete:~/.config/rofi/cliphist/run.sh d, wipe:~/.config/rofi/cliphist/run.sh w";
 }
 
-/*****----- Main Window -----*****/
+/*****----- Layout -----*****/
 window {
-    transparency:                "real";
-    enabled:                     true;
     width:                       400px;
-    x-offset:                    -10px;
-    y-offset:                    10px;
-    spacing:                     0px;
-    padding:                     0px;
-    margin:                      0px;
-    cursor:                      "default";
     location:                    northeast;
     anchor:                      northeast;
-    fullscreen:                  false;
-    border-radius:               15px;
-    background-color:            transparent; /* Semi-transparent background */
+    x-offset:                    -10px;
+    y-offset:                    10px;
 }
-
-/*****----- Main Box -----*****/
 mainbox {
-    enabled:                     true;
-    spacing:                     0px;
-    padding:                     0px;
-    orientation:                 vertical;
     children:                    [ "inputbar", "mode-switcher", "listview" ];
-    // background-color:            transparent;
-    background-color:            @inverse-on-surface;
-    // border:                      0px; /* Ensure no border */
 }
-
-/*****----- Inputbar -----*****/
-inputbar {
-    enabled:                     true;
-    spacing:                     10px;
-    padding:                     12px 16px;
-    margin:                      5px;
-    children:                    [ "textbox-prompt-colon", "entry" ];
-    background-color:            @surface-container-high;
-    border-radius:               12px 12px 12px 12px; /* Only round top corners */
-    border:                      0px; /* Ensure no border */
+element {
+    padding:                     10px 12px;
+}
+element-icon {
+    size:                        24px;
 }
 
 textbox-prompt-colon {
-    enabled:                     true;
-    expand:                      false;
-    str:                         "󱘣"; /* Clipboard icon */
-    margin:                      0px 8px 0px 0px;
-    background-color:            transparent;
-    text-color:                  @primary;
+    str:                         "󱘣";
 }
-
 entry {
-    enabled:                     true;
-    expand:                      true;
-    background-color:            transparent;
-    text-color:                  @on-surface;
-    cursor:                      text;
     placeholder:                 "Search clipboard history...";
-    placeholder-color:           @on-surface-variant;
 }
-
-/*****----- Mode Switcher -----*****/
-mode-switcher {
-    enabled:                     true;
-    spacing:                     5px;
-    padding:                     1px;
-    margin: 0px 5px 5px 5px;
-    background-color:            transparent;
-    text-color:                  @on-surface;
-}
-button {
-    padding:                     5px 0px 5px 0px;
-    border-radius:               10px;
-    background-color:            @surface-container-high;
-    text-color:                  inherit;
-    cursor:                      pointer;
-}
-button selected {
-    background-color:            @primary-container;
-    text-color:                  @on-primary-container;
-}
-
-/*****----- Listview -----*****/
-listview {
-    enabled:                     true;
-    columns:                     1;
-    lines:                       8;
-    cycle:                       false;
-    dynamic:                     true;
-    scrollbar:                   true;
-    layout:                      vertical;
-    reverse:                     false;
-    fixed-height:                true;
-    fixed-columns:               true;
-    spacing:                     4px;
-    padding:                     8px;
-    margin:                      0px;
-    background-color:            @surface-container;
-    border-radius:               12px 12px 12px 12px; /* Only round bottom corners */
-    border:                      0px; /* Ensure no border to prevent dashed line */
-    cursor:                      "default";
-}
-
-/*****----- Scrollbar -----*****/
-scrollbar {
-    handle-width:               8px;
-    // handle-color:               @primary;
-    handle-color:            @secondary;
-    handle-rounded-corners:     true;
-    border-radius:              4px;
-    background-color:           @surface-container-high;
-}
-
-/*****----- Elements -----*****/
-element {
-    enabled:                     true;
-    padding:                     12px 16px;
-    margin:                      0px;
-    spacing:                     12px;
-    cursor:                      pointer;
-    background-color:            transparent;
-    text-color:                  @tertiary;
-    border-radius:               8px;
-}
-
-
-element normal.normal, 
-element alternate.normal{
-    background-color:            inherit;
-    text-color:                  @tertiary;
-}
-
-element normal.active,
-element alternate.active{
-    background-color:            @secondary-container;
-    text-color:                  @on-secondary-container;
-}
-
-element normal.urgent,
-element alternate.urgent {
-    background-color:            @error-container;
-    text-color:                  @on-error-container;
-}
-
-element selected.normal,
-element selected.active,
-element selected.urgent{
-    // background-color:            @primary-container;
-    background-color:            @primary;
-    // text-color:                  @on-primary-container;
-    text-color:                   @on-primary;
-}
-
-element-icon {
-    background-color:            transparent;
-    text-color:                  inherit;
-    size:                        24px;
-    cursor:                      inherit;
-}
-
-element-text {
-    vertical-align:              0.5;
-    horizontal-align:            0.0;
-    cursor:                      inherit;
-    background-color:            transparent;
-    text-color:                  inherit;
-}
-
-/*****----- Message -----*****/
-message {
-    background-color:            transparent;
-    margin:                      8px 0 0 0;
-    padding:                     0px;
-}
-
-textbox {
-    padding:                     12px 16px;
-    border-radius:               8px;
-    background-color:            @surface-container-high;
-    text-color:                  @on-surface;
-    vertical-align:              0.5;
-    horizontal-align:            0.0;
-}
-
-error-message {
-    padding:                     12px 16px;
-    border-radius:               8px;
-    background-color:            @error-container;
-    text-color:                  @on-error-container;
-}
-

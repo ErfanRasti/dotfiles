@@ -1,0 +1,177 @@
+/**
+ * The look all menus share. Each menu imports it and only sets what differs.
+ *   - One sheet of glass per menu (@material, blurred by the compositor). What sits on it is
+ *     tinted (@fill), not a second translucent card, so text stays readable.
+ *   - Nested corners share a center: inner radius = outer radius - the padding between them.
+ * Colors follow the roles the matugen templates give them in btop, yazi, television, tmux, ...
+ *   - primary: titles, focus, and what is selected (with on-primary on it)
+ *   - secondary: readings and hints       - tertiary: icons and small details
+ *   - on-surface: text                    - on-surface-variant: muted text
+ *   - outline-variant: quiet borders      - error: destructive or off
+ * The bars, notifications and OSD use the same roles.
+ */
+@import "~/.config/rofi/settings/font.rasi"
+@import "~/.config/rofi/settings/colors.rasi"
+@import "~/.config/rofi/settings/mouse-options.rasi"
+
+/*****----- Main Window -----*****/
+window {
+    transparency:                "real";
+    width:                       500px;
+    padding:                     0px;
+    border:                      1px solid;
+    border-color:                @outline-variant;
+    border-radius:               22px;
+    background-color:            transparent;
+}
+
+/*****----- Main Box -----*****/
+mainbox {
+    spacing:                     8px;
+    padding:                     10px;
+    background-color:            @material;
+}
+
+/*****----- Inputbar -----*****/
+inputbar {
+    spacing:                     10px;
+    padding:                     12px 14px;
+    border-radius:               12px;
+    background-color:            @fill;
+    text-color:                  @on-surface;
+    children:                    [ "textbox-prompt-colon", "entry" ];
+}
+textbox-prompt-colon {
+    expand:                      false;
+    background-color:            transparent;
+    text-color:                  @primary;
+    vertical-align:              0.5;
+}
+entry {
+    background-color:            transparent;
+    text-color:                  inherit;
+    cursor:                      text;
+    placeholder:                 "Search";
+    placeholder-color:           @on-surface-variant;
+    vertical-align:              0.5;
+}
+
+/*****----- Mode Switcher -----*****/
+/* A segmented control: one track, the current mode raised on it. */
+mode-switcher {
+    spacing:                     2px;
+    padding:                     3px;
+    border-radius:               12px;
+    background-color:            @fill;
+    text-color:                  @on-surface-variant;
+}
+button {
+    padding:                     8px 0px;
+    border-radius:               9px;
+    background-color:            transparent;
+    text-color:                  inherit;
+    cursor:                      pointer;
+}
+button selected {
+    background-color:            @fill-strong;
+    text-color:                  @primary;
+}
+
+/*****----- Listbox -----*****/
+listbox {
+    spacing:                     8px;
+    background-color:            transparent;
+    children:                    [ "message", "listview" ];
+}
+
+/*****----- Message -----*****/
+message {
+    padding:                     0px;
+    background-color:            transparent;
+    text-color:                  @on-surface;
+}
+textbox {
+    padding:                     12px 14px;
+    border-radius:               12px;
+    background-color:            @fill;
+    text-color:                  @on-surface;
+    vertical-align:              0.5;
+    horizontal-align:            0.0;
+}
+error-message {
+    padding:                     12px 14px;
+    border-radius:               12px;
+    background-color:            @error-container;
+    text-color:                  @on-error-container;
+}
+
+/*****----- Listview -----*****/
+listview {
+    columns:                     1;
+    lines:                       8;
+    cycle:                       false;
+    scrollbar:                   true;
+    fixed-columns:               true;
+    spacing:                     2px;
+    padding:                     0px;
+    border:                      0px; /* Ensure no border to prevent dashed line */
+    background-color:            transparent;
+    text-color:                  @on-surface;
+}
+
+/*****----- Scrollbar -----*****/
+scrollbar {
+    handle-width:                4px;
+    handle-color:                @handle;
+    handle-rounded-corners:      true;
+    border-radius:               2px;
+    margin:                      0px 0px 0px 6px;
+    background-color:            transparent;
+}
+
+/*****----- Elements -----*****/
+element {
+    spacing:                     12px;
+    padding:                     8px 10px;
+    border:                      0px;
+    border-radius:               12px;
+    cursor:                      pointer;
+}
+element-icon {
+    background-color:            transparent;
+    text-color:                  inherit;
+    size:                        32px;
+    cursor:                      inherit;
+}
+element-text {
+    background-color:            transparent;
+    text-color:                  inherit;
+    cursor:                      inherit;
+    vertical-align:              0.5;
+    horizontal-align:            0.0;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color:            transparent;
+    text-color:                  @on-surface;
+}
+
+element normal.active,
+element alternate.active {
+    background-color:            @secondary-container;
+    text-color:                  @on-secondary-container;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color:            @error-container;
+    text-color:                  @on-error-container;
+}
+
+element selected.normal,
+element selected.active,
+element selected.urgent {
+    background-color:            @primary;
+    text-color:                  @on-primary;
+}

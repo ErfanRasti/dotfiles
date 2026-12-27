@@ -1,50 +1,21 @@
 /**
  * Touchpad mode switcher (scripts/touchpad.sh): one tile per mode, like Windows' Win+P.
- * The active mode is filled, the one Enter picks is outlined.
+ * As in the other applets, the one Enter picks is filled and the active mode is tinted.
  */
 @import "style.rasi"
 
 window {
     width:                      520px;
-    border-radius:              24px;
 }
 
 mainbox {
     children:                   [ "listview" ];
-    padding:                    14px;
-    background-color:           @surface-container;
-}
-
-listview {
-    spacing:                    12px;
 }
 
 element {
-    padding:                    16px 0px;
-    border:                     2px;
-    border-color:               transparent;
-    border-radius:              16px;
+    padding:                    18px 0px;
 }
 
 element-text {
     font:                       @font;
-}
-
-element normal.normal,
-element alternate.normal,
-element selected.normal {
-    background-color:           @surface-container-highest;
-    text-color:                 @on-surface;
-}
-
-element normal.active,
-element alternate.active,
-element selected.active {
-    background-color:           @primary;
-    text-color:                 @on-primary;
-}
-
-element selected.normal,
-element selected.active {
-    border-color:               @tertiary;
 }
