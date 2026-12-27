@@ -7,7 +7,7 @@
   "matugenContrast": 0,
   "runUserMatugenTemplates": true,
   "matugenTargetMonitor": "",
-  "popupTransparency": 0.6,
+  "popupTransparency": 0.8,
   "widgetBackgroundColor": "s",
   "widgetBackgroundCustomColor": "#6750A4",
   "widgetBackgroundCustomStrength": 0.5,
@@ -50,7 +50,7 @@
   "blurForegroundLayers": true,
   "blurLayerOutlineOpacity": 0.12,
   "blurBorderEnabled": true,
-  "blurBorderColor": "primary",
+  "blurBorderColor": "outline",
   "blurBorderCustomColor": "#ffffff",
   "blurBorderOpacity": 0.35,
   "wallpaperFillMode": "Fill",
@@ -702,7 +702,7 @@
       "popupGapsAuto": true,
       "popupGapsManual": 0,
       "widgetOutlineEnabled": false,
-      "shadowColorMode": "secondary",
+      "shadowColorMode": "default",
       "clickThrough": true,
       "shadowIntensity": 20,
       "widgetPadding": 5,
@@ -721,7 +721,7 @@
       "enabled": true,
       "config": {
         "style": "analog",
-        "transparency": 0.6,
+        "transparency": 0.85,
         "colorMode": "primary",
         "customColor": "#ffffff",
         "showDate": true,
@@ -745,7 +745,7 @@
       "enabled": true,
       "config": {
         "showHeader": true,
-        "transparency": 0.7,
+        "transparency": 0.85,
         "colorMode": "primary",
         "customColor": "#ffffff",
         "showCpu": true,
@@ -1007,7 +1007,7 @@
       }
     }
   ],
-  "radiusStrength": 38,
+  "radiusStrength": 50,
   "animationDuration": 75,
   "dockConfigs": [
     {
@@ -1028,7 +1028,7 @@
       "itemSpacing": 4,
       "margin": 0,
       "bottomGap": 0,
-      "transparency": 0.4,
+      "transparency": 0.6,
       "followInterfaceStyle": false,
       "autoHide": false,
       "smartAutoHide": false,
