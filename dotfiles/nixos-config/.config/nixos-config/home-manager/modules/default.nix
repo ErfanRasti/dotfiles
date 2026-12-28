@@ -6,7 +6,7 @@
     ./nautilus
     ./themes.nix
     ./desktop-entries.nix
-    ./spicetify.nix
+    ./spicetify
     ./gnome-extensions.nix
     ./gnome-circle.nix
     ./comsol.nix

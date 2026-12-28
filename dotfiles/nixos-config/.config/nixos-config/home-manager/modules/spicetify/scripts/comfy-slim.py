@@ -1,8 +1,8 @@
-"""Print Comfy's app.css without its costly parts: slim.py <app.css>.
+"""Print Comfy's app.css without its costly parts: comfy-slim.py <app.css>.
 
 - `:root:has(#main.X)`: Comfy's settings are classes on #main, and :has() makes Chromium
   recheck these on DOM changes. Match `:root.comfy-main-X` instead; theme.js mirrors
-  #main's classes onto <html> (see spicetify.nix).
+  #main's classes onto <html> (see theme/mirror-main-classes.js).
 - `:not(:has(#stats-app))`: skips the Stats custom app, which isn't installed.
 - Any other selector using :has() is dropped (only it, the rest of its list stays).
 - Blur filters, backdrop filters, animations, will-change and blend modes are dropped.

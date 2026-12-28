@@ -1,4 +1,4 @@
-/* My overrides on top of Comfy (appended to its user.css by spicetify.nix) */
+/* My overrides on top of Comfy (appended to its user.css by default.nix) */
 
 /* Comfy's "Custom Playbar Layout" (on by default) moves the "Playing on <device>"
    bar above the playbar and turns the seek bar into a full-width strip at the

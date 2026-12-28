@@ -172,7 +172,7 @@ post_hook = 'pywalfox {{mode}}; pywalfox update'
 input_path = '~/.config/matugen/templates/zed-colors.json'
 output_path = '~/.config/zed/themes/matugen.json'
 
-# spicetify-reload (spicetify.nix) applies the colors and reloads the open Spotify
+# spicetify-reload (home-manager/modules/spicetify) applies the colors and reloads the open Spotify
 [templates.spicetify]
 input_path = '~/.config/matugen/templates/spicetify-comfy.ini'
 output_path = '~/.config/spicetify/Themes/Comfy/color.ini'

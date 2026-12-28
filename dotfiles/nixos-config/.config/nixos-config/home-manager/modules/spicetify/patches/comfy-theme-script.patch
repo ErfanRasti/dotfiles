@@ -1,0 +1,36 @@
+Comfy theme.script.js fixes:
+- It polls window size in a requestAnimationFrame loop that never stops, making Spotify
+  build a frame on every vsync while visible. Check on resize instead, which covers
+  zooming (devicePixelRatio and innerWidth change together).
+- Its banners go into .under-main-view, which this Spotify no longer has: they never
+  showed, and waiting for it left an observer re-querying the page on every DOM change.
+
+--- a/Comfy/theme.script.js
++++ b/Comfy/theme.script.js
+@@ -81,10 +81,9 @@
+ 				prevInnerWidth = newInnerWidth;
+ 				prevRatio = newRatio;
+ 			}
+-
+-			requestAnimationFrame(checkChanges);
+ 		}
+ 
++		window.addEventListener("resize", checkChanges);
+ 		checkChanges();
+ 		startup = false;
+ 	}
+@@ -150,14 +149,6 @@
+ 		frame.append(image);
+ 	});
+ 
+-	waitForDeps(
+-		".under-main-view",
+-		underMainView => {
+-			console.debug("[Comfy-Event]: Banner Frame Added");
+-			underMainView.appendChild(frame);
+-		},
+-		true
+-	);
+ 	waitForDeps("Spicetify.Platform.History", () => Spicetify.Platform.History.listen(updateBanner));
+ 	waitForDeps("Spicetify.Player", () => Spicetify.Player.addEventListener("songchange", updateBanner));
+ 	updateBanner();
