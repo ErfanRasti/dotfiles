@@ -10,6 +10,12 @@ vrr = "fullscreen"      # "always" makes this panel flicker and pulse its bright
 position = [0, 0]
 focus_at_startup = true
 
+# External LG ultrawide. Without a mode it gets 4K at 30 Hz, which is tiny and the wrong shape.
+[output.HDMI-A-1]
+mode = "3440x1440@49.953" # the panel's own size; the fastest it offers over this HDMI port
+scale = 1.25              # size of text and everything else
+position = [-608, -1152]  # centred above the laptop panel; depends on scale: [(1536 - 3440/scale) / 2, -1440/scale]
+
 # ASUS ScreenPad (the display in the touchpad), centred below the laptop panel.
 # A virtual output that scripts/toggle_screenpad.sh creates and copies to the panel.
 [output.ScreenPad]
