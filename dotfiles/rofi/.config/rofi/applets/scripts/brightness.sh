@@ -8,7 +8,7 @@ modi_script="$0 --modi"
 
 # The ScreenPad (the display in the touchpad) is on: add the sync and screen tiles.
 # The file is kept by umbriel/scripts/toggle_screenpad.sh.
-[ -e "$XDG_RUNTIME_DIR/screenpad" ] && pad=1
+[ -e ~/.local/state/screenpad ] && pad=1
 
 run_rofi_modi() {
   # Noctalia's own setting, so its brightness keys and settings window follow it too.

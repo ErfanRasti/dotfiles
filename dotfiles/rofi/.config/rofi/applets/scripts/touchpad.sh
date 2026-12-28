@@ -17,7 +17,7 @@ off=$((${#modes[@]} - 1))
 
 if [ "$(umbriel config get input.touchpad.enabled)" = false ]; then
   mode=$off
-elif [ -e "$XDG_RUNTIME_DIR/screenpad" ]; then # kept by toggle_screenpad.sh
+elif [ -e ~/.local/state/screenpad ]; then # kept by toggle_screenpad.sh
   mode=1
 else
   mode=0

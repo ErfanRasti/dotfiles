@@ -20,5 +20,6 @@ autostart = [
   "~/.config/umbriel/scripts/scratch_slide.py watch", # scratchpad windows slide down from the top when shown
   "~/scripts/battery_watcher.sh",
   "~/scripts/system_resume.sh watch",
+  "~/.config/umbriel/scripts/toggle_screenpad.sh restore", # ScreenPad on again if it was on
   "paplay ~/.nix-profile/share/sounds/ocean/stereo/desktop-login.oga",
 ]
