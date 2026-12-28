@@ -1,7 +1,7 @@
 // Shows umbriel's virtual output "ScreenPad" on the panel in the touchpad.
 // The panel hangs off the NVIDIA GPU, which umbriel can't drive, so the frames are copied
 // through memory. umbriel waits for something to change before it hands over a frame, and
-// only the changed area is copied: a still screen costs almost nothing.
+// only the area it reports as changed is copied.
 // Runs until the output is destroyed or it is killed. Started by toggle_screenpad.sh.
 #include <err.h>
 #include <fcntl.h>
@@ -50,12 +50,12 @@ static void on_damage(void *d, struct ext_image_copy_capture_frame_v1 *f, int x,
 static void on_ready(void *d, struct ext_image_copy_capture_frame_v1 *f) {
   ext_image_copy_capture_frame_v1_destroy(f);
   struct box b = join(damage, last_damage);
+  last_damage = damage;
+  capture(); // before copying, or it misses umbriel's next refresh
   for (int y = b.y1; y < b.y2; y++)
     memcpy(panel[back] + y * pitch + b.x1 * 4, frame_data + (y * width + b.x1) * 4, (b.x2 - b.x1) * 4);
-  last_damage = damage;
   if (drmModePageFlip(drm, crtc, fb[back], DRM_MODE_PAGE_FLIP_EVENT, NULL)) err(1, "page flip");
   back ^= 1;
-  capture(); // umbriel can fill the next frame while this one waits for the panel
   drmHandleEvent(drm, &(drmEventContext){.version = 2});
 }
 
