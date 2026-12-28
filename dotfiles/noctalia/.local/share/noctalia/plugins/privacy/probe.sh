@@ -41,7 +41,7 @@ done < <(find /proc/[0-9]*/fd -maxdepth 1 -lname '/dev/video*' -printf '%h\n' 2>
 
 # Apps GeoClue is locating for, one per line. GeoClue hides a client's DesktopId
 # (and whether it's active) from everyone but the app holding it, so the names come
-# from its debug log (G_MESSAGES_DEBUG, host/modules/location.nix): "'zen'
+# from its debug log (G_MESSAGES_DEBUG, host/modules/location): "'zen'
 # started." / "'zen' stopped." in the current geoclue run, read only while the
 # Manager's public InUse is true (some client is actually locating). A bare client
 # object doesn't count: Zen keeps an idle one after a site asks, even when the
@@ -82,7 +82,7 @@ if [[ $(busctl --system call org.freedesktop.DBus /org/freedesktop/DBus org.free
 fi
 
 # Chromium-based browsers locate without GeoClue; root notes which one last scanned
-# Wi-Fi to do it, as "<epoch> <name>" (host/modules/location.nix). Shown 15 s.
+# Wi-Fi to do it, as "<epoch> <name>" (host/modules/location). Shown 15 s.
 if { read -r t b < /run/browser-location/active; } 2>/dev/null && (( EPOCHSECONDS - t < 15 )); then
   case $b in
     "Google Chrome") re=^google-chrome ;;

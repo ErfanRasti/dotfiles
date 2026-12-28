@@ -39,7 +39,7 @@
       flake = false; # Since it's not a flake itself
     };
 
-    # Spicetify theme and extensions (see home-manager/modules/spicetify.nix)
+    # Spicetify theme and extensions (see home-manager/modules/spicetify)
     spicetify-comfy = {
       url = "github:Comfy-Themes/Spicetify";
       flake = false;
@@ -97,7 +97,7 @@
       flake = false;
     };
 
-    # Prebuilt hyprglass.so from the newest release (see host/modules/hyprglass.nix);
+    # Prebuilt hyprglass.so from the newest release (see host/modules/hyprland-plugins/hyprglass.nix);
     # `nix flake update` (or `nix flake update hyprglass`) moves it to the next release.
     hyprglass = {
       url = "file+https://github.com/hyprnux/hyprglass/releases/latest/download/hyprglass.so";

@@ -14,7 +14,7 @@
   # time.timeZone = "Europe/Amsterdam";
   services.automatic-timezoned.enable = true;
 
-  # Location (GeoClue, its agent and app rules) is in location.nix.
+  # Location (GeoClue, its agent and app rules) is in ./location.
 
   # Configure network proxy if necessary
   # networking.proxy.default = "http://user:password@proxy:port/";

@@ -2,7 +2,7 @@
 ---- PLUGINS ----
 -----------------
 -- Plugins are built by NixOS against the running Hyprland and linked into /etc/hypr/plugins
--- (nixos-config/host/modules/hyprland-plugins.nix). No hyprpm: add/remove a plugin there and
+-- (nixos-config/host/modules/hyprland-plugins). No hyprpm: add/remove a plugin there and
 -- `rebuild`; every .so listed below that exists gets loaded.
 --
 -- Hyprland loads config plugins *after* the config pass and then reloads the config, so a
@@ -159,7 +159,7 @@ end
 
 -- hyprspace: workspace overview, SUPER+O (binds.lua)
 -- Vertical like niri/umbriel: workspaces stacked top to bottom in a column on the left
--- (`vertical` comes from nixos-config/host/modules/hyprspace-vertical.patch; set it to false
+-- (`vertical` comes from nixos-config/host/modules/hyprland-plugins/hyprspace-vertical.patch; set it to false
 -- for Hyprspace's original strip along the top, where panelHeight is the strip height).
 SETTINGS.hyprspace = function()
 	hl.config({

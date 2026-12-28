@@ -5,8 +5,8 @@
     ./kernel.nix # Kernel packages (needed by nvidia)
     ./inputs.nix # Touchpad etc (lowest priority)
     ./networks.nix # Networking, hostname, firewall
-    ./location.nix # GeoClue, its agent (follows GNOME's Location switch), app rules
-    ./graphics.nix # GPU drivers (depends on boot.kernelPackages)
+    ./location # GeoClue, its agent (follows GNOME's Location switch), app rules
+    ./graphics # GPU drivers (depends on boot.kernelPackages)
     ./hardware.nix # Hardware peripherals (Bluetooth, USB, etc.)
     ./services.nix # Desktop, display manager, xserver
     ./audio.nix # Audio hardware
@@ -15,7 +15,7 @@
     ./system.nix # System state version
     ./envvars.nix # Environment variables
     ./packages.nix # System packages, programs, unfree
-    ./hyprland-plugins.nix # Hyprland plugins built against the system Hyprland
+    ./hyprland-plugins # Hyprland plugins built against the system Hyprland
     ./theme.nix # Theme
     ./swap.nix # Swap partition
     ./power.nix # Poewr management

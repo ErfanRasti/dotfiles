@@ -5,7 +5,7 @@
 #                                  shutdown; run by swayidle_runner.sh and autostarts.toml
 # It hangs off the NVIDIA GPU, which umbriel can't drive (nvidia_drm crashes). So umbriel
 # renders a virtual output on the Intel GPU and screenpad-copy shows it on the panel.
-# dgpu@ (nixos-config's graphics.nix) loads the driver, and stops the copy and unloads it again.
+# dgpu@ (nixos-config's host/modules/graphics) loads the driver, and stops the copy and unloads it again.
 [ -e /sys/class/backlight/asus_screenpad ] || exit 0 # laptop without a ScreenPad
 on=~/.local/state/screenpad # exists while the ScreenPad should be on, kept across reboots
 if [ "$1" = off ]; then

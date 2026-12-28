@@ -13,9 +13,9 @@ Location; under umbriel nothing did. This agent:
   - registers with GeoClue (Manager.AddAgent) each time GeoClue appears on the
     bus; GeoClue is D-Bus activated and idles out, and this never starts it
   - writes the switch ("1"/"0") to $BROWSER_LOCATION_FLAG, which a root unit
-    turns into Chrome/Chromium/Edge policy: they skip GeoClue (location.nix)
+    turns into Chrome/Chromium/Edge policy: they skip GeoClue (default.nix)
 
-The agent's id must be in geoclue.conf's [agent] whitelist (location.nix).
+The agent's id must be in geoclue.conf's [agent] whitelist (default.nix).
 Part of the dotfiles, under the repo's GPL-3.0 license (LICENSE at the repo root).
 """
 

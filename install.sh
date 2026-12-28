@@ -241,7 +241,7 @@ flatpak override --user \
 
 echo "✅ flatpak packages installed successfully!"
 
-# Hyprland plugins: managed by NixOS (nixos-config/host/modules/hyprland-plugins.nix), not hyprpm.
+# Hyprland plugins: managed by NixOS (nixos-config/host/modules/hyprland-plugins), not hyprpm.
 
 echo "------------------- dotfiles -------------------"
 git clone --recurse-submodules https://github.com/ErfanRasti/dotfiles.git "$HOME/dotfiles"
