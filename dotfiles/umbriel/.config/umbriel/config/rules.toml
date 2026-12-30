@@ -247,7 +247,9 @@ attach_to_parent = false
 [[layer_rule]]
 match.namespace = "^rofi$"
 blur = true
-blur_ignore_alpha = 0.3
+# Just under the 80% glass (@material in rofi's colors), so the half-clear pixels on the
+# curves get no blur. Lower values leave bright dots along the corners.
+blur_ignore_alpha = 0.79
 blur_popups = true
 
 [[layer_rule]]
