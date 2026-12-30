@@ -39,7 +39,6 @@ hl.unbind(mainMod .. " + V")
 hl.unbind(mainMod .. " + ESCAPE")
 hl.unbind(mainMod .. " + PERIOD")
 hl.unbind("ALT + F4")
-hl.unbind(mainMod .. " + SLASH")
 hl.unbind("PRINT")
 hl.unbind("SHIFT + PRINT")
 hl.unbind(mainMod .. " + SHIFT + CTRL + P")
@@ -133,10 +132,10 @@ hl.bind(
 	{ description = "[SHELL:dms] Open spotlight emoji panel" }
 )
 hl.bind("ALT + F4", hl.dsp.exec_cmd("dms ipc call powermenu toggle"), { description = "[SHELL:dms] Toggle power menu" })
--- Shell cheatsheet on SUPER+SLASH like niri/umbriel; the rofi menus stay on SUPER+SHIFT+SLASH and
--- SUPER+CTRL(+SHIFT)+SLASH (binds.lua).
+-- Shell cheatsheet on SUPER+SHIFT+SLASH; the rofi menus are on SUPER+SLASH and SUPER+ALT+SLASH
+-- (binds.lua).
 hl.bind(
-	mainMod .. " + SLASH",
+	mainMod .. " + SHIFT + SLASH",
 	hl.dsp.exec_cmd("dms ipc call keybinds toggle hyprland"),
 	{ description = "[SHELL:dms] Toggle keybindings overlay" }
 )

@@ -25,7 +25,6 @@ binds {
     Mod+B hotkey-overlay-title="Toggle dock" { spawn-sh "noctalia msg dock-toggle"; }
     Mod+Period hotkey-overlay-title="Open emoji picker" { spawn-sh "noctalia msg panel-toggle launcher /emo"; }
     Mod+ALT+Period hotkey-overlay-title="Toggle kaomoji" { spawn-sh "noctalia msg panel-toggle plugin:kaomoji"; }
-    Mod+Slash hotkey-overlay-title="Toggle keybind cheatsheet" { spawn-sh "noctalia msg panel-toggle plugin:keybind-cheatsheet"; }
     Mod+Ctrl+Alt+Shift+K hotkey-overlay-title="Toggle show keys" { spawn-sh "noctalia msg panel-toggle plugin:show-keys"; }
     Mod+Shift+N hotkey-overlay-title="Toggle sticky notes" { spawn-sh "noctalia msg panel-toggle plugin:sticky-notes"; }
     Mod+CTRL+SHIFT+S hotkey-overlay-title="Toggle screen toolkit" { spawn-sh "noctalia msg panel-toggle plugin:screen-toolkit"; }

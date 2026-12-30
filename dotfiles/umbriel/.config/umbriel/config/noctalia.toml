@@ -43,7 +43,6 @@
 "Mod+B" = { action = "spawn noctalia msg dock-toggle", repeat = false }
 "Mod+Period" = { action = "spawn noctalia msg panel-toggle launcher /emo", repeat = false }
 "Mod+Alt+Period" = { action = "spawn noctalia msg panel-toggle plugin:kaomoji", repeat = false }
-"Mod+Slash" = { action = "spawn noctalia msg panel-toggle plugin:keybind-cheatsheet", repeat = false }
 "Mod+Ctrl+Alt+Shift+K" = { action = "spawn noctalia msg panel-toggle plugin:show-keys", repeat = false }
 "Mod+Shift+N" = { action = "spawn noctalia msg panel-toggle plugin:sticky-notes", repeat = false }
 "Mod+Ctrl+Shift+S" = { action = "spawn noctalia msg panel-toggle plugin:screen-toolkit", repeat = false }
