@@ -1,12 +1,13 @@
 --!nonstrict
 -- Desktop icons, Windows style with vim keys and grid arranging (see plugin.toml).
 --
--- One full-screen layer on the "bottom" layer, kept under noctalia's desktop
--- widgets (each widget is its own small surface above it, so they keep their
--- clicks). The icon grid covers the screen between the bar and the dock; cells
--- under a widget are blocked. The widgets' boxes come from noctalia's state file
--- (~/.local/state/noctalia/settings.toml, where it saves the fitted layout), read
--- again whenever it changes, so adding or moving a widget frees or takes cells.
+-- One full-screen layer on "background", under noctalia's desktop widgets (each
+-- widget is its own small surface above it, so they keep their clicks); on
+-- "bottom", over them, while a menu is open. The icon grid covers the screen
+-- between the bar and the dock; cells under a widget are blocked. The widgets'
+-- boxes come from noctalia's state file (~/.local/state/noctalia/settings.toml,
+-- where it saves the fitted layout), read again whenever it changes, so adding or
+-- moving a widget frees or takes cells.
 --
 -- Three stacked children:
 --   grid    : the cells (icons, or transparent blanks)
@@ -64,7 +65,6 @@ noctalia.mkdirAll(DATA_DIR)
 local POSITIONS = DATA_DIR .. "/layout.json" -- points of the screen (positions.json held cells)
 local VIEW_FILE = DATA_DIR .. "/view.json"
 local SOCKET = DATA_DIR .. "/pad.sock"
-local NAMESPACE = "noctalia-plugin:dotfiles/desktop-icons:desk"
 
 -- pad.py serves the input pad its frame; without it no click or key arrives.
 -- Started here and, should it ever die, again from update() (it exits when one runs).
@@ -305,29 +305,6 @@ local function computeGeometry()
   computeBlocked(rects)
   geometryReady = true
   return true
-end
-
--- Keeps this surface under the desktop widgets: umbriel stacks a layer's surfaces
--- by creation, so after the plugin is (re)enabled ours is on top. Re-creating the
--- widgets (hide, show) puts them back above. Only when widgets are showing.
-local function keepUnderWidgets()
-  noctalia.runAsync({ "umbriel", "layers" }, function(res)
-    if res.exitCode ~= 0 then
-      return
-    end
-    local mine, firstWidget, n = nil, nil, 0
-    for line in res.stdout:gmatch("[^\n]+") do
-      n += 1
-      if line:find(NAMESPACE, 1, true) then
-        mine = n
-      elseif line:find("noctalia-desktop-widget-", 1, true) and line:match("^bottom") and not firstWidget then
-        firstWidget = n
-      end
-    end
-    if mine and firstWidget and mine > firstWidget then
-      noctalia.runAsync({ "sh", "-c", "noctalia msg desktop-widgets-hide && sleep 0.2 && noctalia msg desktop-widgets-show" })
-    end
-  end)
 end
 
 -- ── model ───────────────────────────────────────────────────────────────────
@@ -2583,9 +2560,20 @@ local function overlay()
     translateY = -outH, align = "start" }, nodes)
 end
 
+local ticks = 0 -- update() runs since the first render
+local level = nil -- the layer this surface is on
+
 render = function()
   if not geometryReady then
     return
+  end
+  -- umbriel puts a surface that changes layer on top of its new one: "background" is
+  -- over the wallpaper and under the widgets, "bottom" over the widgets, for menus.
+  -- Also "bottom" at startup, when a wallpaper created later would cover the icons.
+  local want = (mode == "menu" or ticks == 0) and "bottom" or "background"
+  if want ~= level then
+    level = want
+    noctalia.layer.configure("desk", { layer = want })
   end
   layer.render(ui.column({ width = outW, height = outH, clip = true, align = "start" }, {
     grid(),
@@ -2663,13 +2651,10 @@ refresh = function(force, looks)
   end
 end
 
-local ticks = 0
-
 function update()
   if not geometryReady then
     if computeGeometry() then
       refresh(true)
-      keepUnderWidgets()
     end
     noctalia.setUpdateInterval(geometryReady and 2000 or 250)
     return
@@ -2683,11 +2668,11 @@ function update()
       return -- still at the 16 ms interval onUp() set
     end
   end
-  if ticks == 0 then
-    keepUnderWidgets() -- again, once noctalia has settled
-  end
   noctalia.setUpdateInterval(2000)
   ticks += 1
+  if ticks == 1 then
+    render() -- moves to "background", now that the wallpaper is there
+  end
   if ticks % 15 == 0 then -- every 30s
     noctalia.processMatches(function(running)
       if not running then startPad() end

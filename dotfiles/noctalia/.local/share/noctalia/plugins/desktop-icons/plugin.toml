@@ -36,9 +36,10 @@ description = "Windows-like desktop icons with vim keys: drag, select, rename, c
 tags = ["desktop", "files"]
 
 # The whole screen, under windows and under the desktop widgets (each widget is
-# its own surface above it, so it keeps its clicks; desk.luau re-creates them when
-# this surface ends up on top). Icons go in the free space between bar, dock and
-# widgets, which desk.luau reads from noctalia's state as widgets change.
+# its own surface above it, so it keeps its clicks; desk.luau moves this one to
+# "background" once started, and to "bottom", over them, while a menu is open).
+# Icons go in the free space between bar, dock and widgets, which desk.luau reads
+# from noctalia's state as widgets change.
 [[layer]]
 id = "desk"
 entry = "desk.luau"
