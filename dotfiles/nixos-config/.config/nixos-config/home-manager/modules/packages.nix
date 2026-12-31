@@ -366,7 +366,7 @@ in
     zathura
 
     # Windows
-    winboat
+    #winboat # switched to winapps
 
     #Languages
     gcc
