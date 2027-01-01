@@ -44,12 +44,15 @@
 #   rm ~/.config/winapps/winapps.conf
 {
   inputs,
+  lib,
   pkgs,
   system,
   username,
   ...
 }:
 let
+  winapps = inputs.winapps.packages.${system}.winapps;
+
   # Launcher icons: four Windows-blue panes with a badge, a power symbol (shut down)
   # or a moon (hibernate).
   icon =
@@ -389,6 +392,15 @@ in
 
   home.packages = [
     win11Bootstrap
-    inputs.winapps.packages.${system}.winapps
+    winapps
   ];
+
+  # winapps-setup writes WinApps' full store path into every launcher, so they all break
+  # once an update and a garbage collection remove that build. Point them at the current one.
+  home.activation.winappsLaunchers = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    { grep -lIZsd skip '/nix/store/[^/]*-winapps-[^/]*/bin/winapps' \
+        "$HOME"/.local/share/applications/*.desktop "$HOME"/.local/bin/* || true; } \
+      | run xargs -0r sed -i 's|/nix/store/[^/]*-winapps-[^/]*/bin/winapps|${winapps}/bin/winapps|' \
+      || warnEcho "winapps: failed to update the launchers, skipping"
+  '';
 }
